@@ -103,6 +103,18 @@
      "where": "`video-ad-editor/motion/THREE-ADDONS.md`"
     },
     {
+     "name": "أدوات توقيت وفيزياء المحرّك (6.11)",
+     "gives": "مبادئ ديزني كقواعد توقيت (ctx.D)، عمق ميدان والفوكس يتنقّل (FX.depth)، فيزياء Rapier حتمية: كلمات تطيح وتتكوّم مع أصوات من الضربات (FX.physics)",
+     "when": "مشهد موشن فيه سقوط أو تركيز أو إحساس حركة مضبوط",
+     "where": "`video-ad-editor/references/moves.md` §3ع"
+    },
+    {
+     "name": "أجهزة ثلاثية الأبعاد حقيقية بالموشن",
+     "gives": "موديلات GLB (آيفون، ماك بوك، آيباد، جالاكسي) وزوم على ميزة بالشاشة ونص مجسّم. موديلات Sketchfab تُنزَّل بحساب المستخدم ولا تُضمَّن",
+     "when": "شرح تطبيق أو جهاز بلقطة جهاز حقيقي",
+     "where": "`video-ad-editor/references/devices-3d.md`"
+    },
+    {
      "name": "لقطة مميزة جاهزة",
      "gives": "عنوان، انتقال، كاميرا 3D، ظهور واجهة",
      "when": "لقطة بطل في الريل",
@@ -181,6 +193,12 @@
      "gives": "camera-shake، camera-scan-gate، ودفع وسحب",
      "when": "ضربة أو مسح",
      "where": "`hyperframes-registry`"
+    },
+    {
+     "name": "قطار الموت على كلمة (112)",
+     "gives": "سكة ثلاثية الأبعاد على حدود حروف الكلمة ودرون سباق بلقطة وحدة يكشفها من فوق. تُطلب بالاسم فقط، موشن بس",
+     "when": "كشف اسم أو كلمة بقفلة قوية",
+     "where": "`video-ad-editor/references/moves.md` §3س"
     },
     {
      "name": "إحساس الحركة",
@@ -267,6 +285,12 @@
      "gives": "بصمة الإيقاع والحركة",
      "when": "عنده مرجع",
      "where": "`reel-style-fingerprint` و`reverse-any-video`"
+    },
+    {
+     "name": "انسخ ستايل من رابط",
+     "gives": "`35_moves.py steal <رابط>` يقيس القص والألوان من يوتيوب أو إنستغرام أو تيكتوك ويحفظه ستايلًا باسمه يُختار لاحقًا. وستايل `hairline` (خط شعرة) بالمحرّك",
+     "when": "عجبه إيقاع ريل ويبي نمطه ثابتًا",
+     "where": "`video-ad-editor` (`references/styles.md` §4ب)"
     },
     {
      "name": "كسر الخيار المتوقع",
@@ -479,6 +503,10 @@
     {
      "source": "انفجار طبقات",
      "how": "`motion-prompt-library` 44-layer-explode"
+    },
+    {
+     "source": "كلمات تطيح وتتكوّم",
+     "how": "`video-ad-editor` FX.physics (Rapier)"
     }
    ]
   },
@@ -676,6 +704,10 @@
     {
      "source": "انفجار طبقات",
      "how": "`motion-prompt-library` 44-layer-explode"
+    },
+    {
+     "source": "فوكس ينتقل بين طبقات",
+     "how": "`video-ad-editor` FX.depth"
     }
    ]
   },

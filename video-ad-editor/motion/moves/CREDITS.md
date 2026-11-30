@@ -102,3 +102,8 @@
 | 109 | أعمدة الصوت | [Remotion — visualizeAudio()](https://www.remotion.dev/docs/visualize-audio) (شكل الخرج: باص يسار وحدّة يمين، الفكرة بس، مكتوبة من جديد بالكانفس) | Remotion License (خاصة) — الفكرة بس، الكود من عندنا |
 | 110 | مكعّب يلف | [Remotion — transitions presentations](https://www.remotion.dev/docs/transitions/presentations) (مفهوم presentation + timing، والمكعب من عندنا بشرائح كانفس) | Remotion License (خاصة) — الفكرة بس، الكود من عندنا |
 | 111 | ختم نجمة | [Remotion — Star shape](https://remotion.dev/docs/shapes/star) (نجمة بعدد رؤوس ونصفين قطر، الفكرة بس) | Remotion License (خاصة) — الفكرة بس، الكود من عندنا |
+| 112 | قطار الموت على كلمة | فكرة ماجد (26 نوفمبر 2026) — ريل «50 كلود على قطار الموت»: حدود الكلمة من الخط نفسه تصير سكة، والكود مكتوب من الصفر (three.js اللي بالمحرّك) | MIT (البلقن) |
+| أداة | مبادئ ديزني (`FX.D`) | [LottieFiles — motion-design-skill](https://github.com/lottiefiles/motion-design-skill) (جداول التوقيت والإيزنق والمبادئ الـ12 — الأرقام بس، والدوال مكتوبة من الصفر) | MIT |
+| أداة | عمق الميدان (`FX.depth`) | مكتوب من الصفر (غباش لكل طبقة حسب بعدها عن الفوكس، على نسخة مصغّرة) | MIT (البلقن) |
+| أداة | فيزياء (`FX.physics`) | [Rapier](https://rapier.rs) — `@dimforge/rapier2d-compat` 0.21.0 بـ`motion/vendor/rapier` (الرخصة معه) | Apache-2.0 |
+| ستايل | خط شعرة (`hairline`، `STYLES.HL`) | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) (الفكرة والقواعد بس، والكود مكتوب من الصفر) | MIT |

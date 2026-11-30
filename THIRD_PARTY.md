@@ -25,6 +25,8 @@ These folders are copied unchanged from their upstream repositories (snapshot of
 | `reel-telling-kit` and `ar-one-click-reel`'s `video-generator-tips.md`: written here in our own words after studying Khaam Motion (khaam.hq) and the Vox Animations pack; no text or code copied | n/a | n/a | Our own text |
 | `reel-cutpaper-vox-style/assets/fonts` (Cairo Black, Arabic and Latin subsets, unchanged) | https://www.npmjs.com/package/@fontsource/cairo | n/a | SIL Open Font License 1.1 (`licenses/cairo-font-OFL.txt`) |
 | `remotion-*` (13 folders) | https://github.com/remotion-dev/skills | a2824c6 | Upstream ships no license file; Remotion itself is under the Remotion License (free for individuals and companies of up to 3 people). See `remotion-license`. |
+| `video-ad-editor/motion/vendor/rapier` (Rapier 2D 0.21.0 كما هو، رخصته معه) و`FX.D` (أرقام التوقيت من motion-design-skill) | https://rapier.rs ، https://github.com/lottiefiles/motion-design-skill | n/a | Apache-2.0 (Rapier)، MIT (LottieFiles) |
+| ستايل `hairline` بالمحرّك (الفكرة والقواعد فقط، الكود مكتوب من الصفر) | https://github.com/lucasmarkes/hairline | n/a | MIT |
 
 Notes:
 - HyperFrames sends anonymous usage events to HeyGen when its skills start (`npx hyperframes events`); it can be switched off with the tool's opt-out.

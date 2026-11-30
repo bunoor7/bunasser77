@@ -37,6 +37,7 @@
 1. أعمدة تنهار: `motion-recipes` 05 تحوّل رسم بياني
 2. Frame Break: `motion-effects-bank`
 3. انفجار طبقات: `motion-prompt-library` 44-layer-explode
+4. كلمات تطيح وتتكوّم: `video-ad-editor` FX.physics (Rapier)
 
 ## الصعود والنمو
 **كلمات تدل عليها:** ارتفع، صعد، نما، زاد، قفز، ربح
@@ -133,6 +134,7 @@
 
 1. تحوّل منظور: `motion-recipes` 13
 2. انفجار طبقات: `motion-prompt-library` 44-layer-explode
+3. فوكس ينتقل بين طبقات: `video-ad-editor` FX.depth
 
 ## الزمن والتاريخ
 **كلمات تدل عليها:** قديم، تاريخ، سنة، زمان، أرشيف
