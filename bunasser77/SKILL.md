@@ -42,6 +42,7 @@ description: المدخل الرئيسي لبلقن بو ناصر للفيديو
 | مجسّم ثلاثي الأبعاد حقيقي (GLB) من نص أو صورة: جهاز يدور ويتفكك، منتج، شخصية بهيكل عظمي وحركة | `bunasser77:tripo-3d` |
 | ريل مراجعة منتج بتعليق صوتي وخطوط تتبع القطعة | `bunasser77:review-video` |
 | كفر ريل أو ثمبنيل يوتيوب | `bunasser77:thumbnail-video` |
+| إضاءة لقطة لصورة أو فيديو مولّد: ثلاث إضاءات ببرومبتات جاهزة من 13 عبارة حرفية | `bunasser77:lighting-director` |
 | ريل حبر أبيض من الصفر (رصد القضية، السكربت، ثم المونتاج) | `bunasser77:instagram-reels-agent` |
 | عرض تقديمي يمشي بالصوت (شاشة العرض الحي) | `bunasser77:live-stage-deck` |
 | ريل جاهز ويبي يصلّح مؤثراته الصوتية (ناقصة، مزعجة، متأخرة) | `bunasser77:reel-sound-layer` ← `references/fix-reel-playbook.md` |
@@ -88,6 +89,7 @@ description: المدخل الرئيسي لبلقن بو ناصر للفيديو
 - موشن يبي يعدّل عليه بيده في محرر مرئي، أو تصدير تايملاين لدافنشي: `openfilm-studio`
 - فكرة أو كفر أو هوك أو ستايل متروك الاختيار، أو «شكله عادي/ذكاء اصطناعي»: `antialgorithm`
 - قص السكتات حسب نوع الفيديو: `video-ad-editor/references/pause-policy.md`
+- إضاءة لقطة مولّدة (صورة أو فيديو): `lighting-director`، ثلاث إضاءات مختلفة ببرومبتات جاهزة
 - لقطات B-roll: `cinematic-camera-prompt-vocab`، وإذا طلب توليد لقطات فموصّل Higgsfield بمرجع `references/higgsfield.md` وبعد إخباره بالتكلفة
 - أصول مجانية: `reel-free-assets-sources`
 - فويس بصوته المستنسخ أو دبلجة محلية: `voicestudio-local-voice`، أو ElevenLabs
