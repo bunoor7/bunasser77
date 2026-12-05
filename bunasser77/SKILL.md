@@ -90,6 +90,7 @@ description: المدخل الرئيسي لبلقن بو ناصر للفيديو
 - فكرة أو كفر أو هوك أو ستايل متروك الاختيار، أو «شكله عادي/ذكاء اصطناعي»: `antialgorithm`
 - قص السكتات حسب نوع الفيديو: `video-ad-editor/references/pause-policy.md`
 - إضاءة لقطة مولّدة (صورة أو فيديو): `lighting-director`، ثلاث إضاءات مختلفة ببرومبتات جاهزة
+- كتاب ورقي مجسم ينفتح وتنهض منه مدينة أو معلم (pop-up)، ومنه ريلات اليوم الوطني البحريني: `paper-popup-animation`
 - لقطات B-roll: `cinematic-camera-prompt-vocab`، وإذا طلب توليد لقطات فموصّل Higgsfield بمرجع `references/higgsfield.md` وبعد إخباره بالتكلفة
 - أصول مجانية: `reel-free-assets-sources`
 - فويس بصوته المستنسخ أو دبلجة محلية: `voicestudio-local-voice`، أو ElevenLabs
