@@ -120,6 +120,8 @@ export const irisParams = z.object({
   origin,
   color: z.enum(['accent', 'fg', 'bg']).default('bg'),
   direction: z.enum(['open', 'close']).default('open'),
+  /** The hole: a circle, or an eight-point star (the heritage pack's iris). */
+  shape: z.enum(['circle', 'star']).default('circle'),
 })
 export type IrisParams = z.infer<typeof irisParams>
 
@@ -156,7 +158,7 @@ export const REVEAL = {
 
 /**
  * Print-shop transitions: page-turn (paper sweeps over the frame the way an Arabic page turns),
- * paper-tear (paper covers the frame, then rips down a ragged seam), pen-dot-curtain (pen-dot
+ * paper-tear (the outgoing shot itself rips in two: white fibrous torn edges, the pieces fly apart over the next scene), pen-dot-curtain (pen-dot
  * diamonds spread from an ink drop and shrink away), pixel-curtain (square cells fill and clear in
  * a seeded order), ink-slab (an ink slab with an accent edge sweeps across, the new scene behind it),
  * blinds (slats open from their right ends).

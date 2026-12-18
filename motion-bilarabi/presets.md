@@ -3,12 +3,12 @@
 Every part has `say`: the phrase it is spoken on (first match after the previous part). Optional on
 every part: `text` (headline, ≤ 4 words; default: the phrase), `box` (the one word in the red box),
 `show` (what sits under the headline), `rec: true` (a camera REC frame over the part).
-Every preset also takes `look`, `"motion": "easy" | "snappy"` and `"beat": { "bpm": 120 }`.
+Every preset also takes `"pack"` (the style: `signature-cream`, `dark-tech`, `cinematic-laser`, `swiss-red` — it sets the look, layout, marks, transitions and motion feel; see «Style packs» in SKILL.md), `look` (only without a pack), `"motion": "easy" | "snappy"` (leave it out to use the pack's feel) and `"beat": { "bpm": 120 }`.
 
 ## Which preset
 | # | `preset` | Script shape | Default look |
 |---|---|---|---|
-| 1 | `list` | «٤ أشياء…» then أولاً / ثانياً… then a comment CTA | swiss-red |
+| 1 | `list` | Tips, mistakes or things, any count from 2 to 8 («٣ نصايح…», «٤ أشياء…») then أولاً / ثانياً… then a comment CTA | swiss-red |
 | 2 | `tool` | A real tool / site: what it is, the recorded moments, the result | signature |
 | 3 | `loop` | A tip video whose last sentence runs into the first (the search bar opens and closes) | signature |
 | 4 | `system` | How a system works: layers, flow, tools | signature |
@@ -16,12 +16,13 @@ Every preset also takes `look`, `"motion": "easy" | "snappy"` and `"beat": { "bp
 | 6 | `problem` | Pains → the cost («والنتيجة؟») → the solution in steps → CTA | signature |
 | 7 | `steps` | A hook question → who it's for → steps 1-2-3 → the promise → CTA | swiss-red |
 | 9 | `asked` | Followers' questions (pop as comment stickers) → the answer in steps → CTA | swiss-red |
+| 10 | `talking` | **The person's own clip of themself talking** (no script to structure): captions and key-word pop-ups; a name strip and zooms only on request | the pack's |
 
 Looks: `swiss-red` (paper / ink / red), `signature` (cream / ink / orange), `paper-editorial`,
 `light-editorial`, `dark-tech`.
 
 ## Fields per preset
-- `list`: `label` (bar word, «حركة»), `hook`, `items[2..8]` (+ `title`), `cta` (+ `keyword`).
+- `list`: `label` (the word beside the item number, «حركة» / «نصيحة»; shown by the chapter bar and by the dark-tech tag — the Swiss pack shows the number alone), `hook`, `items[2..8]` (+ `title`), `cta` (+ `keyword`).
 - `tool`: `hook`, `intro?`, `demos[1..5]` (show `clip`), `result?`, `cta`.
 - `loop`: `topic` (search text ≤ 26), `open`, `tips[2..6]` (+ `title`), `close`, `label`.
 - `system`: `hook`, `parts[2..6]`, `cta`.
@@ -74,11 +75,19 @@ for a verdict, `said` for said-vs-written, `heavy` for a burden) — **never a n
 | `microphone` / `voice-note` | a mic / a voice-message bubble | voice, recording, a voice-over |
 | `envelope` / `bell` | a letter / a bell with notes | email, messages / notifications, reminders |
 | `phone-app` / `follow` | a phone with an app / a follow button | an app / follow, subscribe |
-| `photo` / `eye` | a photo / an eye | an image / seeing, attention |
+| `photo` / `eye` | a printed photo **of a house plan** (home-building videos only) / an eye | a design image / seeing, attention |
 | `coin` / `banknote` / `receipt` | money / an order slip | price, cost / a purchase |
 | `scale` | a balance scale | comparing, a trade-off |
 | `compass` / `pin` | a compass / a map pin | direction / a place |
 | `hard-hat` | engineers in hard hats | a team, builders |
+| `camera` | a camera whose shutter clicks and flash fires | filming, photography, a shot |
+| `play` | a video player: the button is pressed, the bar fills | a video, a reel, views, watching |
+| `heart` / `star` | a heart that beats / a gold star that sparkles | likes, love, loyalty / quality, a rating, the best |
+| `cart` | a shopping cart, a parcel drops in | a shop, buying, sales, orders |
+| `book` | an open book, a page turns | learning, reading, a lesson, a guide |
+| `megaphone` | a megaphone sending sound waves | an ad, marketing, an announcement |
+| `rocket` | a rocket whose engine lights | a launch, growth, a fast start |
+| `sun` | a sun disc with rays | light, daytime, good lighting |
 | `house`, `brick`, `blueprint`, `room`, `window`, `materials`, `sun`, `sun-path` | the home-building set | architecture and building videos only |
 | `dot`, `ring`, `bar` | plain shapes | transitions only — never the idea of a sentence |
 
@@ -86,7 +95,7 @@ for a verdict, `said` for said-vs-written, `heavy` for a burden) — **never a n
 ```json
 {
   "preset": "list", "label": "رقم", "motion": "easy",
-  "hook":  { "say": "أربع أشياء", "text": "العربي يبان احترافي", "box": "احترافي" },
+  "hook":  { "say": "أربع أشياء", "text": "العربي يبان احترافي", "box": "احترافي", "show": { "kind": "heavy", "word": "احترافي" } },
   "items": [
     { "say": "أولاً الحروف",   "title": "الحروف",  "text": "خلها متصلة",    "show": { "kind": "join", "word": "العربي" } },
     { "say": "ثانياً التطويل", "title": "التطويل", "text": "الكشيدة تمدّ",   "show": { "kind": "stretch", "word": "تتمدد" } },

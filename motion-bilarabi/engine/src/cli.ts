@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util'
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -23,7 +23,7 @@ import {
   type MediaRole,
 } from './node/project'
 import { ingestProject } from './node/ingest'
-import { makeMatte } from './node/matte'
+import { makeMatte, makePlate } from './node/matte'
 import { transcribeMedia, TRANSCRIPT_FILE, whisperPromptArg } from './node/whisper'
 import { explainProject } from './node/explain'
 import { presetProject } from './node/preset'
@@ -67,6 +67,13 @@ const USAGE = `الاستخدام — Usage:
   mba project add <dir> <file> --kind music|sfx|voice
   mba ingest <projectDir>
   mba matte <projectDir> <mediaId> [--model selfie_segmenter.tflite]   (person matte for cutout scenes)
+  mba board <projectDir | storyboard.json> [--port 4319]   (the review board: a still per moment with its words; the person writes notes or approves; saves notes.json)
+  mba pick <projectDir> [--media mN] [--t s] [--title text] [--key word] [--faceless] [--port 4317]   (the style picker: style, font, colours, motion, drag the title on a frame of the clip, or on backgrounds when there is no clip; saves pick.json)
+  mba dress <storyboard.json | projectDir> --pack <id|number> [--out file]   (put a style pack on a storyboard; fills only what it left open)
+  mba recommend <projectDir> --from s --to s | "<sentence>" [--seconds s] [--top 3] [--pack id]   (the best concepts for a sentence, with ready scenes)
+  mba record <recipe.json> [--out dir] [--only a,b]   (clean footage of a web tool, shot by shot: drags, slider sweeps, scrolls, typing)
+  mba shot <url> <out.jpg> [--mobile] [--full] [--wait ms]   (a web page screenshot for a screen-mockup: desktop browser or phone)
+  mba plate <projectDir> <mediaId> <photo-or-clip>   (optional: the empty scene from the same camera spot, for professional blow-away, clones, dolly, back focus)
   mba transcribe <projectDir> [--media m1]
   mba doctor
       (setup check: what is installed, and how to fix what is missing, by terminal or in the Claude app)
@@ -108,6 +115,14 @@ async function main(argv: string[]): Promise<number> {
         media: { type: 'string' },
         kind: { type: 'string' },
         model: { type: 'string' },
+        mobile: { type: 'boolean' },
+        full: { type: 'boolean' },
+        wait: { type: 'string' },
+        from: { type: 'string' },
+        to: { type: 'string' },
+        seconds: { type: 'string' },
+        top: { type: 'string' },
+        pack: { type: 'string' },
         brief: { type: 'string' },
         preset: { type: 'string' },
         script: { type: 'string' },
@@ -117,6 +132,11 @@ async function main(argv: string[]): Promise<number> {
         style: { type: 'string' },
         force: { type: 'boolean' },
         plan: { type: 'boolean' },
+        port: { type: 'string' },
+        title: { type: 'string' },
+        key: { type: 'string' },
+        only: { type: 'string' },
+        faceless: { type: 'boolean' },
         // Hidden, test only: an ES module whose default export is the source of a browser function
         // returning test primitives (see tests/fixtures/test-primitives.js).
         'test-primitives': { type: 'string' },
@@ -143,6 +163,73 @@ async function main(argv: string[]): Promise<number> {
     if (!dir || !id) usage('الاستخدام: mba matte <projectDir> <mediaId> [--model file] — Usage: mba matte <projectDir> <mediaId> [--model file]')
     const out = await makeMatte(dir!, id!, (values.model as string | undefined) ?? undefined, (l) => process.stderr.write(l + '\n'))
     process.stdout.write(`قناع الشخص جاهز — Person matte written: ${out}\n`)
+    return 0
+  }
+  if (command === 'board') {
+    const target = positionals[1]
+    if (!target) usage('الاستخدام: mba board <projectDir | storyboard.json> [--port 4319] — Usage: mba board <projectDir | storyboard.json> [--port 4319]')
+    const { prepareBoard, serveBoard } = await import('./node/board')
+    const data = await prepareBoard(target!, { log: (l) => process.stderr.write(l + '\n') })
+    // the board closes once the notes are sent: the process ending is the signal to apply them
+    return new Promise<number>((done) => {
+      serveBoard(data, values.port ? Number(values.port) : 4319, (n, file) => {
+        process.stdout.write(`انحفظت الملاحظات — notes saved: ${file}\n${n.approved ? 'approved: render' + (n.moments.length || n.general ? ' after applying the notes' : '') : 'notes to apply'}: ${n.moments.length} moment note(s)${n.general ? ' + a general note' : ''}\n`)
+        done(0)
+      }).then((url) => process.stdout.write(`لوحة المراجعة جاهزة — Review board ready: ${url}\nتنغلق لما تنرسل الملاحظات — closes once the notes are sent (${data.dir}\\notes.json)\n`), (e) => { process.stderr.write(String(e) + '\n'); done(1) })
+    })
+  }
+  if (command === 'pick') {
+    const dir = positionals[1]
+    if (!dir) usage('الاستخدام: mba pick <projectDir> [--media mN] [--t ثواني] [--title "العنوان"] [--key "الكلمة"] [--faceless] [--port 4317] — Usage: mba pick <projectDir> [--media mN] [--t s] [--title text] [--key word] [--faceless] [--port 4317]')
+    const { preparePick, servePick } = await import('./node/pick')
+    const log = (l: string) => process.stderr.write(l + '\n')
+    const data = await preparePick(dir!, { faceless: values.faceless === true, media: values.media as string | undefined, ...(values.t ? { t: Number(values.t) } : {}), title: values.title as string | undefined, key: values.key as string | undefined, log })
+    // the picker closes once a choice is saved: the process ending is the signal to use it
+    return new Promise<number>((done) => {
+      servePick(data, values.port ? Number(values.port) : 4317, (file) => {
+        process.stdout.write(`انحفظ الاختيار — pick saved: ${file}\n`)
+        done(0)
+      }).then((url) => process.stdout.write(`منتقي الستايل جاهز — Style picker ready: ${url}\nينغلق لما ينحفظ الاختيار — closes once a pick is saved (${data.project}\\pick.json)\n`), (e) => { process.stderr.write(String(e) + '\n'); done(1) })
+    })
+  }
+  if (command === 'recommend') {
+    const target = positionals[1]
+    if (!target) usage('الاستخدام: mba recommend <projectDir> --from s --to s | mba recommend "جملة" [--seconds s] — Usage: mba recommend <projectDir> --from s --to s, or a sentence')
+    const { recommendCommand } = await import('./node/recommend')
+    const num = (v: unknown) => (v === undefined ? undefined : Number(v))
+    process.stdout.write(recommendCommand(target!, { from: num(values.from), to: num(values.to), seconds: num(values.seconds), top: num(values.top), pack: values.pack as string | undefined }) + '\n')
+    return 0
+  }
+  if (command === 'dress') {
+    const target = positionals[1]
+    if (!target || !values.pack) usage('الاستخدام: mba dress <storyboard.json | projectDir> --pack <اسم أو رقم> [--out file] — Usage: mba dress <storyboard.json | projectDir> --pack <id or number> [--out file]')
+    const { dressCommand } = await import('./node/dress')
+    const r = dressCommand(target!, { pack: values.pack as string, out: values.out as string | undefined })
+    const body = r.changes.length ? `${r.changes.map((c) => `  + ${c}`).join('\n')}\nكُتب — written: ${r.file}` : 'ما في شي يتغيّر — nothing to change'
+    process.stdout.write(`الستايل — pack: ${r.pack}\n${body}\n`)
+    return 0
+  }
+  if (command === 'record') {
+    const recipe = positionals[1]
+    if (!recipe) usage('الاستخدام: mba record <recipe.json> [--out مجلد] [--only لقطة،لقطة] — Usage: mba record <recipe.json> [--out dir] [--only a,b]')
+    const { record } = await import('./node/record')
+    const r = await record(recipe!, { ...(values.out ? { out: values.out as string } : {}), ...(values.only ? { only: String(values.only).split(',').map((x) => x.trim()).filter(Boolean) } : {}), log: (l) => process.stderr.write(l + '\n') })
+    process.stdout.write(`التسجيل جاهز — Recording written: ${r.video}\n${r.spans.map((x) => `  ${x.name}: ${x.from}–${x.to}s`).join('\n')}\n`)
+    return 0
+  }
+  if (command === 'shot') {
+    const [url, out] = positionals.slice(1)
+    if (!url || !out) usage('الاستخدام: mba shot <رابط> <صورة.jpg> [--mobile] [--full] [--wait ms] — Usage: mba shot <url> <out.jpg> [--mobile] [--full] [--wait ms]')
+    const { takeShot } = await import('./node/shot')
+    const r = await takeShot(url!, out!, { mobile: values.mobile === true, full: values.full === true, ...(values.wait ? { wait: Number(values.wait) } : {}) })
+    process.stdout.write(`لقطة الشاشة جاهزة — Screenshot written: ${r.file} (${r.w}×${r.h})\n`)
+    return 0
+  }
+  if (command === 'plate') {
+    const [dir, id, file] = positionals.slice(1)
+    if (!dir || !id || !file) usage('الاستخدام: mba plate <projectDir> <mediaId> <صورة المكان فاضي> — Usage: mba plate <projectDir> <mediaId> <empty-scene photo or clip>')
+    const out = await makePlate(dir!, id!, file!, (l) => process.stderr.write(l + '\n'))
+    process.stdout.write(`خلفية المكان جاهزة — Clean plate written: ${out}\n`)
     return 0
   }
   if (command === 'doctor') {
@@ -227,8 +314,16 @@ async function main(argv: string[]): Promise<number> {
         ...m.notes.map((n) => `ملاحظة — Note: ${n}`),
         `مجلد المراجعة — Review kit: ${out}`,
       ]
+      // The delivery gate: a blank opening frame, a blank run over 0.2 s that no transition drew,
+      // or any text audit issue fails the review (exit 1, verdict.json lists why).
+      const problems: string[] = []
+      if (m.frame0Blank) problems.push('frame 0 is blank')
+      for (const r of m.nearBlankRuns) if (!r.designed && r.end - r.start > 0.2) problems.push(`blank frames ${fmtTime(r.start)}–${fmtTime(r.end)} s`)
+      if (issues) problems.push(`${issues} text audit issue(s)`)
+      await writeFileAtomic(join(out, 'verdict.json'), JSON.stringify({ pass: problems.length === 0, problems }, null, 2) + '\n')
+      lines.push(problems.length ? `✗ لم تنجح المراجعة — Review failed: ${problems.join('; ')}` : '✓ نجحت المراجعة — Review passed')
       process.stdout.write(lines.join('\n') + '\n')
-      return 0
+      return problems.length ? 1 : 0
     }
     case 'reference': {
       let sceneThr: number | undefined
@@ -295,6 +390,10 @@ async function main(argv: string[]): Promise<number> {
       try {
         const loaded = await loadStoryboardFile(sbPath)
         for (const w of loaded.warnings) process.stderr.write(`تنبيه — Warning: ${w}\n`)
+        // Advice only: a storyboard that strays from its pack is still valid.
+        const { packLint } = await import('./packs/lint')
+        const notes = packLint(loaded.sb)
+        if (notes.length) process.stderr.write(`ملاحظات الستايل (نصيحة بس، اختيارك يمشي) — Style notes (advice only, your pick stands):\n${notes.map((n) => `  ${n.at.toFixed(2)} s · ${n.message}`).join('\n')}\n`)
       } catch (e) {
         process.stdout.write(`${(e as Error).message}\n`)
         return 1
@@ -347,6 +446,17 @@ async function main(argv: string[]): Promise<number> {
         if (onProgressLine) process.stderr.write('\n')
       })
       process.stdout.write(`${res.outPath}\n`)
+      // a seamless loop: measure the seam (the first frame against the last one)
+      if ((JSON.parse(readFileSync(storyboard, 'utf8')) as { loop?: boolean }).loop === true) {
+        const { loopSeam } = await import('./node/loop-seam')
+        const seam = loopSeam(res.outPath)
+        const db = Number.isFinite(seam.db) ? `${seam.db.toFixed(1)} dB` : 'identical'
+        process.stdout.write(
+          seam.ok
+            ? `نقطة اللف نظيفة — loop seam OK: the first and last frames match (${db})\n`
+            : `تنبيه — Warning: نقطة اللف تبين — the loop seam shows: the first and last frames differ (${db}); end on the same picture the video starts with\n`,
+        )
+      }
       return 0
     }
     case 'still': {

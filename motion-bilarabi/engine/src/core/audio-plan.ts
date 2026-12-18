@@ -10,6 +10,31 @@ import { cuesOfProfileCard } from './params/profile-card'
 import { cuesOfTypeStretch } from './params/type-stretch'
 import { cuesOfLettersJoin } from './params/letters-join'
 import { cuesOfEffectList, cuesOfLiveCursor, cuesOfVoiceNote, cuesOfCommentDrop, cuesOfHeadStack, cuesOfPredictKeys, cuesOfDayDial, cuesOfPostWall, cuesOfPhotoLook } from './params/creator-fx'
+import { cuesOfEditorialType } from './params/editorial'
+import { cuesOfGlitchText, cuesOfZoomCallout } from './params/glitch'
+import { cuesOfRedPen, cuesOfSketchWords } from './params/sketch'
+import { cuesOfSpaceField } from './params/space'
+import { cuesOfScreenMockup } from './params/screen-mockup'
+import { cuesOfBeatPulse } from './params/beat'
+import { cuesOfBounceBall } from './params/physics'
+import { cuesOfFrameMarks } from './params/frame-marks'
+import { cuesOfObjectFrame } from './params/object-frame'
+import { cuesOfNameStrip } from './params/name-strip'
+import { cuesOfGeoPattern, cuesOfPaperShapes } from './params/pack-fx'
+import { cuesOfGlassCard, cuesOfOrderSteps, cuesOfPageFlyover, cuesOfPhoneReply } from './params/showcase-fx'
+import { cuesOfGooMerge, cuesOfPhotoGrid } from './params/merge-fx'
+import { cuesOfOrbCard } from './params/orb-card'
+import { cuesOfHtmlMotion } from './params/html-motion'
+import { cuesOfHueField } from './params/hue-field'
+import { cuesOfStyledTitle } from './params/styled-title'
+import { cuesOfUiMorph } from './params/ui-morph'
+import { cuesOfHalftoneField, cuesOfSpringGraph } from './params/dots'
+import { cuesOfBeforeAfter, cuesOfFanCards, cuesOfFunnel } from './params/concept-fx'
+import { cuesOfGaugeRing, cuesOfLiveTimer, cuesOfNotifyStack, cuesOfStatBars } from './params/data-fx'
+import { cuesOfBeatSlam, cuesOfGlowWords, cuesOfLaserBeam, cuesOfLaserType, cuesOfTechGrid } from './params/laser'
+import { cuesOfSkillDeck, cuesOfTwinSync } from './params/skills-fx'
+import { cuesOfCodeFile, cuesOfPermissionPrompt } from './params/devtools'
+import { cuesOfLoadedDie, cuesOfServerBatch, cuesOfTokenOdds, cuesOfTokenStream } from './params/odds'
 import { cuesOfCutout, cuesOfOrbitRing } from './params/cutout'
 import { cuesOfCodeChat, cuesOfContextWindow, cuesOfKnowledgeTimeline, cuesOfMisquote, cuesOfSignatureCard, cuesOfWebCrawl } from './params/explainer'
 import { cuesOfCommentStickers } from './params/comment-stickers'
@@ -86,6 +111,53 @@ export const CUES: Record<string, CuesOf> = {
   'code-chat': cuesOfCodeChat as CuesOf,
   'web-crawl': cuesOfWebCrawl as CuesOf,
   'misquote': cuesOfMisquote as CuesOf,
+  'token-stream': cuesOfTokenStream as CuesOf,
+  'token-odds': cuesOfTokenOdds as CuesOf,
+  'loaded-die': cuesOfLoadedDie as CuesOf,
+  'server-batch': cuesOfServerBatch as CuesOf,
+  'permission-prompt': cuesOfPermissionPrompt as CuesOf,
+  'code-file': cuesOfCodeFile as CuesOf,
+  'skill-deck': cuesOfSkillDeck as CuesOf,
+  'twin-sync': cuesOfTwinSync as CuesOf,
+  'tech-grid': cuesOfTechGrid as CuesOf,
+  'laser-type': cuesOfLaserType as CuesOf,
+  'editorial-type': cuesOfEditorialType as CuesOf,
+  'glitch-text': cuesOfGlitchText as CuesOf,
+  'zoom-callout': cuesOfZoomCallout as CuesOf,
+  'sketch-words': cuesOfSketchWords as CuesOf,
+  'red-pen': cuesOfRedPen as CuesOf,
+  'notify-stack': cuesOfNotifyStack as CuesOf,
+  'stat-bars': cuesOfStatBars as CuesOf,
+  'gauge-ring': cuesOfGaugeRing as CuesOf,
+  'live-timer': cuesOfLiveTimer as CuesOf,
+  'space-field': cuesOfSpaceField as CuesOf,
+  'screen-mockup': cuesOfScreenMockup as CuesOf,
+  'beat-pulse': cuesOfBeatPulse as CuesOf,
+  'bounce-ball': cuesOfBounceBall as CuesOf,
+  'frame-marks': cuesOfFrameMarks as CuesOf,
+  'object-frame': cuesOfObjectFrame as CuesOf,
+  'name-strip': cuesOfNameStrip as CuesOf,
+  'geo-pattern': cuesOfGeoPattern as CuesOf,
+  'paper-shapes': cuesOfPaperShapes as CuesOf,
+  'page-flyover': cuesOfPageFlyover as CuesOf,
+  'phone-reply': cuesOfPhoneReply as CuesOf,
+  'order-steps': cuesOfOrderSteps as CuesOf,
+  'glass-card': cuesOfGlassCard as CuesOf,
+  'goo-merge': cuesOfGooMerge as CuesOf,
+  'photo-grid': cuesOfPhotoGrid as CuesOf,
+  'orb-card': cuesOfOrbCard as CuesOf,
+  'html-motion': cuesOfHtmlMotion as CuesOf,
+  'hue-field': cuesOfHueField as CuesOf,
+  'styled-title': cuesOfStyledTitle as CuesOf,
+  'ui-morph': cuesOfUiMorph as CuesOf,
+  'spring-graph': cuesOfSpringGraph as CuesOf,
+  'halftone-field': cuesOfHalftoneField as CuesOf,
+  'before-after': cuesOfBeforeAfter as CuesOf,
+  'fan-cards': cuesOfFanCards as CuesOf,
+  funnel: cuesOfFunnel as CuesOf,
+  'laser-beam': cuesOfLaserBeam as CuesOf,
+  'glow-words': cuesOfGlowWords as CuesOf,
+  'beat-slam': cuesOfBeatSlam as CuesOf,
   'context-window': cuesOfContextWindow as CuesOf,
   cutout: cuesOfCutout as CuesOf,
   'orbit-ring': cuesOfOrbitRing as CuesOf,

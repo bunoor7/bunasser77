@@ -20,6 +20,31 @@ import { ecgLineParams, microscopeParams, timingIssueOfEcgLine } from './bio-fx'
 import { heavyWordParams, saidWrittenParams, timingIssueOfHeavyWord, timingIssueOfSaidWritten, timingIssueOfWordCut, viewfinderParams, wordCutParams } from './type-tricks'
 import { effectListParams, liveCursorParams, voiceNoteParams, commentDropParams, headStackParams, predictKeysParams, dayDialParams, postWallParams, photoLookParams } from './creator-fx'
 import { cutoutParams, orbitRingParams } from './cutout'
+import { editorialTypeParams } from './editorial'
+import { glitchTextParams, zoomCalloutParams } from './glitch'
+import { redPenParams, sketchWordsParams } from './sketch'
+import { spaceFieldParams } from './space'
+import { screenMockupParams } from './screen-mockup'
+import { beatPulseParams } from './beat'
+import { bounceBallParams } from './physics'
+import { frameMarksParams } from './frame-marks'
+import { objectFrameParams } from './object-frame'
+import { nameStripParams } from './name-strip'
+import { geoPatternParams, paperShapesParams } from './pack-fx'
+import { glassCardParams, orderStepsParams, pageFlyoverParams, phoneReplyParams } from './showcase-fx'
+import { gooMergeParams, photoGridParams } from './merge-fx'
+import { orbCardParams } from './orb-card'
+import { htmlMotionParams } from './html-motion'
+import { hueFieldParams } from './hue-field'
+import { styledTitleParams } from './styled-title'
+import { uiMorphParams } from './ui-morph'
+import { halftoneFieldParams, springGraphParams } from './dots'
+import { beforeAfterParams, fanCardsParams, funnelParams } from './concept-fx'
+import { gaugeRingParams, liveTimerParams, notifyStackParams, statBarsParams } from './data-fx'
+import { beatSlamParams, glowWordsParams, laserBeamParams, laserTypeParams, techGridParams } from './laser'
+import { skillDeckParams, twinSyncParams } from './skills-fx'
+import { codeFileParams, permissionPromptParams } from './devtools'
+import { loadedDieParams, serverBatchParams, tokenOddsParams, tokenStreamParams } from './odds'
 import { codeChatParams, contextWindowParams, knowledgeTimelineParams, misquoteParams, signatureCardParams, webCrawlParams } from './explainer'
 import { commentStickersParams, timingIssueOfCommentStickers } from './comment-stickers'
 import { logoRowParams, timingIssueOfLogoRow } from './logo-row'
@@ -73,6 +98,53 @@ export const PARAMS = {
   'code-chat': codeChatParams,
   'web-crawl': webCrawlParams,
   'misquote': misquoteParams,
+  'token-stream': tokenStreamParams,
+  'token-odds': tokenOddsParams,
+  'loaded-die': loadedDieParams,
+  'server-batch': serverBatchParams,
+  'permission-prompt': permissionPromptParams,
+  'code-file': codeFileParams,
+  'skill-deck': skillDeckParams,
+  'twin-sync': twinSyncParams,
+  'tech-grid': techGridParams,
+  'laser-type': laserTypeParams,
+  'editorial-type': editorialTypeParams,
+  'glitch-text': glitchTextParams,
+  'zoom-callout': zoomCalloutParams,
+  'sketch-words': sketchWordsParams,
+  'red-pen': redPenParams,
+  'notify-stack': notifyStackParams,
+  'stat-bars': statBarsParams,
+  'gauge-ring': gaugeRingParams,
+  'live-timer': liveTimerParams,
+  'space-field': spaceFieldParams,
+  'screen-mockup': screenMockupParams,
+  'beat-pulse': beatPulseParams,
+  'bounce-ball': bounceBallParams,
+  'frame-marks': frameMarksParams,
+  'object-frame': objectFrameParams,
+  'name-strip': nameStripParams,
+  'geo-pattern': geoPatternParams,
+  'paper-shapes': paperShapesParams,
+  'page-flyover': pageFlyoverParams,
+  'phone-reply': phoneReplyParams,
+  'order-steps': orderStepsParams,
+  'glass-card': glassCardParams,
+  'goo-merge': gooMergeParams,
+  'photo-grid': photoGridParams,
+  'orb-card': orbCardParams,
+  'html-motion': htmlMotionParams,
+  'hue-field': hueFieldParams,
+  'styled-title': styledTitleParams,
+  'ui-morph': uiMorphParams,
+  'spring-graph': springGraphParams,
+  'halftone-field': halftoneFieldParams,
+  'before-after': beforeAfterParams,
+  'fan-cards': fanCardsParams,
+  funnel: funnelParams,
+  'laser-beam': laserBeamParams,
+  'glow-words': glowWordsParams,
+  'beat-slam': beatSlamParams,
   'context-window': contextWindowParams,
   cutout: cutoutParams,
   'orbit-ring': orbitRingParams,
@@ -189,7 +261,7 @@ export function validateSceneParams(sb: Storyboard, warnings?: string[]): void {
     if (!Object.hasOwn(PARAMS, sc.type)) return
     const p = parseSceneParams(PARAMS[sc.type as PrimitiveId] as ZodType, i, sc.params)
     if (sc.type === 'backdrop' && (p as BackdropParams).world === 'accent') {
-      const look = getLook(sb.look, sb.brand)
+      const look = getLook(sb.look, sb.brand, sb.variant)
       if (resolveWorld(look, 'accent') !== 'accent') {
         warnings?.push('الجو «accent» لا يحقق تباين ٤٫٥ في هذا الستايل؛ استُبدل بـ «ink» — accent world fails 4.5 contrast for this look; using ink')
       }

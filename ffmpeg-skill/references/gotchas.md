@@ -16,11 +16,11 @@ The one-line form each section below starts from (SKILL.md keeps a shorter line 
 - VFR phone/screen clips: re-encodes go CFR; `cut.py` re-encodes measured VFR (`--vfr-guard average`: 2.x rule); odd rate: `fit.py --fps`. -> [#variable-frame-rate](#variable-frame-rate)
 - Sync/multicam `confidence` under 0.3 (or a huge offset) is suspect — check every camera; these align audio, never lip sync. -> [#sync-multicam-and-drift](#sync-multicam-and-drift)
 - "Normalised" audio can still clip (check true peak); ambience at -40 LUFS or below must never be raised to a speech target. -> [#loudness-and-ambience](#loudness-and-ambience)
-- Captions burned before a crop/resize land off-frame; burned small then upscaled by `export.py` come out soft. -> [#captions-fonts-and-text-order](#captions-fonts-and-text-order)
+- Captions burned before a crop/resize land off-frame; burned small then upscaled by `export.py` come out soft; a source's own burned-in subtitles survive a reframe and no check sees them (look first). -> [#captions-fonts-and-text-order](#captions-fonts-and-text-order)
 - Emoji need `--emoji-assets DIR` (a PNG per glyph) to render in colour; without it they come out monochrome, reported. -> [#emoji](#emoji)
 - Non-Latin text picks a font by script (`graphics.py` shapes Devanagari, Bengali, Tamil, Thai via libass; drawtext cannot); no font = failed job. -> [#fonts-by-script](#fonts-by-script)
 - `--fit crop` 16:9→9:16 throws away 70% of the width; "60 seconds" by speed or by trim are different answers — say which and why. -> [#reframing-fps-and-duration](#reframing-fps-and-duration)
-- TikTok/Reels cover the bottom fifth and right column with their own UI — templates keep text out of those zones; `look.py --safe tiktok` shows them. -> [#platform-safe-zones](#platform-safe-zones)
+- TikTok/Reels/Shorts cover the bottom fifth, the right column and the top eighth with their own UI — templates keep text out of those zones; `look.py --safe tiktok` shows them. -> [#platform-safe-zones](#platform-safe-zones)
 - `scenes.py --highlights` ranks by loudness (or duration), never by meaning: check the sheet before trusting picks. -> [#highlights](#highlights)
 - CPU re-encodes: x264 `medium`. -> [#chaining-and-speed](#chaining-and-speed)
 
@@ -54,6 +54,14 @@ on a stream copy as on a re-encode
 (`cut.py` reports it: `dropped_audio_streams`, an `audio_tracks_dropped` warning). Keep ProRes masters
 at source colour: `export.py --preset prores` does not retag.
 
+What else the source carried is compared on every write: `source_carry: {kept, dropped}` lists
+subtitles, chapters, a cover picture, surround channels, `creation_time`, the audio language tag
+and the start timecode (kept only when it labels the output's first frame: a cut from a later
+frame moves it there, a join of several ranges writes none), and a lost subtitle track, chapter list, cover picture or surround layout
+is a `source_items_dropped` warning. Read it before telling the user the file is complete; to
+carry the items over, use the tool that keeps them (`export.py` keeps subtitle tracks,
+`metadata.py` writes chapters and tags).
+
 Re-encoding an HDR (iPhone, HDR10) source through an SDR path flattens the
 colours. The scripts keep HDR; if you hand-write ffmpeg (never do — see SKILL.md),
 do not tag BT.709 on BT.2020 pixels.
@@ -68,8 +76,10 @@ opaque and the result says `verified: false` with a failing `alpha` step (`alpha
 transparency, start from `background.py --transparent --duration 5 --width 1920 --height 1080 -o canvas.mov`
 and draw one element on it
 with `graphics.py`/`overlay.py --keep-alpha`. An alpha line keeps the source's colour tags (as
-`--codec prores` does). `--alpha-mode premultiplied` multiplies the written colour by the alpha;
-sources are taken as straight. A VP9 layer with alpha is decoded with libvpx-vp9; FFmpeg's own VP9
+`--codec prores` does); an RGB source that is neither HDR nor BT.2020 (qtrle, PNG) written to ProRes 4444 or VP9 becomes BT.709
+YUV, tagged BT.709. `--alpha-mode premultiplied` multiplies the written colour by the alpha;
+sources are taken as straight unless `color.py --source-alpha-mode premultiplied` says the colour is
+already multiplied (it is divided by the alpha before the grade and multiplied again after, #453). A VP9 layer with alpha is decoded with libvpx-vp9; FFmpeg's own VP9
 decoder drops the alpha.
 
 ### Log footage
@@ -108,8 +118,18 @@ wrong frame — respect the automatic re-encode rather than forcing the copy.
 
 ### Variable frame rate
 `probe.py` sets `variable_frame_rate_suspected` when `r_frame_rate` and
-`avg_frame_rate` disagree (phone and screen recordings). Every re-encoding
-script then adds `-fps_mode cfr` at the source's average rate. That flag is a
+`avg_frame_rate` disagree (phone and screen recordings). On that flag `crop`, `denoise`,
+`deinterlace`, `proxy`, `sphere`, `stabilize`, `straighten`, `redact`, `overlay`, `caption`,
+`color`, `graphics`, `pad`, `freeze`, `loop`, `broll`, `cut` (a re-encode, `--segments`),
+`export`, `fit` and `speedramp` conform the picture with the `fps` filter (the nearest frame
+for each slot; `-fps_mode cfr` alone let a frame run up to two frames late against the sound,
+#512); `join`, `multicam` and `grid` put each input on the output's rate with their own `fps`
+filter. `reverse.py` is not changed: its `fps` filter comes after `reverse`, which hands the frames
+the forward timestamps in order, so a reversed VFR picture keeps its gaps where they were in
+forward time (each flash 0.19 s late on
+a 27 fps average clip; see docs/design-decisions.md). The rate is `cfr_args()`'s: the probed
+average, written as the nearest whole number when it is within 0.02 of one (29.98 is
+conformed to 30, 29.97 stays 29.97), and 30 when no average was probed. That flag is a
 whole-file average, and a phone clip at 29.98 against a nominal 30 trips it, so
 `cut.py` decides on packet timestamps sampled in up to five windows (`vfr_check`)
 instead: by default (`--vfr-guard sampled`, since 3.0.0) it switches to
@@ -166,10 +186,18 @@ come out soft (a 1280x720 source fit to 9:16 is 406x720 until export scales it t
 1080x1920) — fit to the delivery size first
 (`fit.py --width 1080 --height 1920`), then caption, then export.
 
+A source that already has burned-in subtitles keeps them through a reframe. They are pixels,
+not a track, so `probe.py` and `check.py`'s `subtitles` row (which reads subtitle tracks) do not
+see them, and new captions burned on top show the same line twice while every check passes
+(#902). Look at a frame first (`look.py IN --at T`). If a band at the bottom holds old text,
+crop it away before reframing when the framing allows (`crop.py IN --x 0 --y 0 --width W
+--height H`, then `fit.py`), or cover a known, still box with `redact.py --mode blur` or
+`--mode delogo`. Then caption.
+
 Cue length and timing are handled for you since 1.12: `caption.py` wraps every
 cue to the safe area by measured width at the chosen `--size`, splits a cue past
 `--max-lines` (default 2) into consecutive cues, holds a cue shorter than
-`--min-duration` (default 1.0 s) — never past the next cue — and shifts
+`--min-duration` (default 1.0 s) — never past the next cue or the picture's end — and shifts
 everything by `--offset SECONDS`. It reports what it changed on one `cues:` line
 and writes the adjusted copy next to the output, never over the file you passed
 in. Wrapping needs the input video (the line width comes from its real frame
@@ -184,7 +212,8 @@ libass and drawtext draw an empty box per character they have no glyph for, and
 ffmpeg still exits 0 — a video full of tofu is the classic "it worked" failure.
 Since 1.12 `caption.py`, `graphics.py` and `overlay.py --text` detect the script
 of the text they are about to draw (Japanese, Chinese, Korean, Arabic, Hebrew,
-Devanagari, Bengali, Tamil, Thai, Lao, Cyrillic, Greek) and resolve a font file that covers it,
+Devanagari, Bengali, Tamil, Thai, Lao, Cyrillic, Greek; after 3.8.7 also Gurmukhi, Gujarati,
+Telugu, Kannada, Malayalam, Sinhala, Khmer and Myanmar) and resolve a font file that covers it,
 printing one line — `font: /usr/share/fonts/.../wqy-zenhei.ttc (covers ko)`.
 **No font for the script is a failed job** (`kind: input`), not a warning.
 
@@ -202,15 +231,20 @@ printing one line — `font: /usr/share/fonts/.../wqy-zenhei.ttc (covers ko)`.
   already resolves a file for you on Windows, so this bites only a hand-built
   drawtext call. More: `references/ci-platform-pitfalls.md`.
 - Han characters alone (no kana, no hangul) are read as Chinese. Japanese or
-  Korean hanja text with no kana needs `--lang ja` / `--lang ko`
-  (`caption.py --language` is the same flag), or `"lang"` in brand.json.
+  Korean hanja text with no kana needs `--lang ja` / `--lang ko` on `graphics.py`
+  (`caption.py --language`, alias `--lang`, is the same hint), or `"lang"` in the
+  brand.json those two read. `overlay.py` has no such flag and its brand.json
+  `"lang"` is not read: name the face (`--font "Noto Sans CJK JP"` or
+  `--font-file`).
 - An explicit `--font`, an explicit `--font-file`, or a font your brand file
   itself names is always kept, even when fontconfig says it does not cover the script: you get one info
   line saying so, not a silent substitution. A brand file that never names a
   font is not a choice — the script still picks one.
 - `--fonts-dir` (`caption.py`) adds faces to the search, it does not switch the
   check off: if nothing in the directory covers the script, one line says so and
-  a covering font is resolved as usual.
+  a covering font is resolved as usual. A directory with no face named `--font`
+  is not an error either: libass asks fontconfig, and `font_used` says what it
+  drew with (`substituted: true` when it is another family).
 - **No fontconfig is `unknown`, not `missing`.** With no `fc-list` on PATH (or
   one that fails) coverage cannot be verified: the job runs with the font as
   given behind one info line, because libass and drawtext have font backends of
@@ -259,9 +293,11 @@ directory of PNGs — and on most builds only the second one exists.
   to 48 pixels: invalid library handle`, and at the font's own strike
   `Monocromatic (1bpp) fonts are not supported.`) and no file is written. That
   is why the colour route is a PNG overlay, never a drawtext font.
-- **PNGs**: `--emoji-assets DIR`, a directory of files named by code point in
-  the Twemoji/Noto convention — lowercase hex joined by `-`: `1f389.png`,
-  `1f1ef-1f1f5.png`, `1f469-200d-1f4bb.png`. Twemoji's `assets/72x72`
+- **PNGs**: `--emoji-assets DIR`, a directory of files named by code point:
+  Twemoji's lowercase hex joined by `-` (`1f389.png`, `1f1ef-1f1f5.png`,
+  `1f469-200d-1f4bb.png`), or Noto Emoji's `emoji_u` names, each code point at
+  least four hex digits, joined by `_` (`emoji_u1f389.png`,
+  `emoji_u0031_20e3.png`). Twemoji's `assets/72x72`
   (CC-BY 4.0) and Noto Emoji's `png/128` (OFL/Apache-2.0) are the two people
   already have. **The skill never downloads anything**: a missing directory is
   `kind: input`, never a silent fetch. The same directory can come from
@@ -297,7 +333,8 @@ directory of PNGs — and on most builds only the second one exists.
 - **`--animate` moves the PNG too.** The overlay gets a matching alpha fade, so
   the emoji arrives and leaves with the line instead of popping in.
 - `overlay.py --text` has no PNG route: `--emoji png|color` there names
-  `caption.py`/`graphics.py` instead.
+  `caption.py`/`graphics.py` instead. It took `--emoji-assets`, `--emoji-scale` and `--emoji-max`
+  without reading them; 4.22.3 removed them, and it refuses them as unknown options.
 
 ### Reframing, fps and duration
 `--fit crop` to reach 9:16 from 16:9 throws away 70 % of the width: a wide shot
@@ -313,9 +350,10 @@ trim it drops two thirds of the words. Ask which, or propose a highlight cut wit
 `scenes.py`.
 
 ### Platform safe zones
-Every vertical app draws its own UI over the delivery: TikTok covers roughly the
-bottom 22 % (description and caption block), the right 14 % (like/comment/share
-column) and the top 10 % (status bar and tabs); Reels 20/12/8 %; Shorts 18/12/6 %.
+Every vertical app draws its own UI over the delivery: on a 1080x1920 frame the
+bottom 22 % (description, caption and sound), the right 15-17 % (like/comment/share
+column) and the top 12.5-15 % (status bar, notch and tabs). Per app, top/bottom/right:
+TikTok 12.5/22/17 %, Reels 13/22/17 %, Shorts 15/22/15 %; the left edge keeps 5-6 %.
 The feed destinations (YouTube, X, LinkedIn, Facebook) have no persistent overlay
 and use the conventional 5 % title-safe border instead. A file can pass every
 `check.py` row and still be unreadable because the caption sits under the
@@ -354,10 +392,13 @@ Anything chained by hand through three re-encodes should be one `render.py`
 project instead, so the plan is one file and the user can change one number.
 Re-encodes use x264 `medium`; for long files add `--preset veryfast` to
 intermediates and keep the default for the final export. `render.py` encodes its intermediates at
-`superfast` by itself since 2.16 (veryfast in 2.15) when its project ends in an encoding export
+`superfast` by itself since 2.16 (veryfast in 2.15) when its project ends in an encoding export,
+and its clip cuts when two or more clips are joined
 (`--intermediate-preset medium` turns it off). On Apple Silicon,
 `--hw` (or `FFMPEG_SKILL_HW=1` for the machine) moves h264/hevc/prores encodes to
-VideoToolbox: 2–7× faster, 1.1–2.9× the bytes at the same quality (1.9–3.5× on HDR). The variable
+VideoToolbox: 2–7× faster, 1.1–2.9× the bytes at the same quality (1.9–3.5× on HDR). Off macOS
+the same flag moves SDR h264/hevc to NVENC where the build lists it (one clip measured, #694:
+2.7× faster, 1.28× the bytes); an HDR source stays on the CPU. The variable
 leaves `export.py`'s delivery presets on the CPU, which is the usual split (GPU
 intermediates, CPU delivery); `render.py --hw` puts the export on the GPU too. A build with no
 libx264/libx265 (an LGPL ffmpeg) has no CPU delivery to keep: its tools and presets use
@@ -391,8 +432,11 @@ commands work with `talk.wav` in place of `talk.mp4`. What changes:
 - `Look: not needed` in the report; `Check:` still applies for loudness
   (`check.py file.wav --platform podcast` measures LUFS and true peak).
 - Scripts that need a picture (`fit`, `caption`, `overlay`, `graphics`,
-  `color`, `export`, `scenes`, `look`) refuse an audio file with
-  "input has no video stream". Say so instead of forcing a video wrapper.
+  `color`, `export`, `look`; the contract's `video_required` lists the rest)
+  refuse an audio file with "input has no video stream". Say so instead of
+  forcing a video wrapper. `scenes` takes one as a single scene (`--beats`,
+  `--audio-peaks`, `--speech`, `--highlights`); its `--sheet` and `--shots`
+  refuse it.
 
 ### Audio-only recipes
 
@@ -403,7 +447,7 @@ commands work with `talk.wav` in place of `talk.mp4`. What changes:
 | "clean up the noise in this M4A" | `audio.py talk.m4a --voice -o talk_clean.m4a` (speech) or `--denoise` |
 | "convert this WAV to MP3" | `audio.py talk.wav -o talk.mp3` |
 | "trim this audio from 00:30 to 02:00" | `cut.py talk.wav --start 0:30 --end 2:00 -o talk_cut.wav` (`--accurate` for sample-exact) |
-| "join these recordings", "intro + episode + outro" | `join.py intro.wav episode.m4a outro.wav -o full.flac` (`--transition none` for a butt join) |
+| "join these recordings", "intro + episode + outro" | `join.py intro.wav episode.m4a outro.wav -o full.flac` (end to end; `--transition fade` crossfades) |
 | "extract the audio from the video" | `audio.py talk.mp4 -o talk.wav` (`--voice -o talk.m4a` to clean it on the way) |
 | "compress / limit / gate the voice" | `audio.py talk.wav --compress --comp-threshold -20 --comp-ratio 4 --limit --limit-ceiling -1 -o talk_dyn.wav` |
 | "is this loud enough for Apple Podcasts?" | `check.py talk.m4a --platform podcast` |

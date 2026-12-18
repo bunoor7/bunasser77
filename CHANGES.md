@@ -1,5 +1,14 @@
 # سجل bunasser77
 
+## 1.61.0 (19 ديسمبر 2026)
+- تحديث المهارات المنسوخة من مصادرها (طلب بو ناصر)
+- HyperFrames (9 مهارات: hyperframes وhyperframes-cli وhyperframes-registry وmedia-use وreverse-any-video وstyle-sampling وslideshow وfigma وremotion-to-hyperframes): من cfa0d0c إلى 0f64750. أهم الجديد لانشر plugin-cli.mjs الذي يثبّت إصدار الأوامر ويرفض القديم، وإخبار المستخدم قبل إرسال ملاحظة الاستخدام، وأوامر memory وdoctor وpreview --background
+- ffmpeg-skill إلى c36803d (installer وmcp/server.py وسكربتات ومراجع جديدة)، وearshot إلى 7a7f7c5
+- motion-bilarabi إلى 6b8f55f: بداية موجّهة بثلاثة أسئلة، وحزم ستايلات، ولوحة الاختيار board وpicker، وخطوط جديدة. حافظنا على قواعد بو ناصر وعلى مسار المحرك داخل البلقن
+- مهارات remotion الـ13 إلى 5aa7ec5، ومهارة جديدة remotion-elements
+- reel-animation-templates: kit والقوالب الست إلى e225238، وkit/setup.ps1 جديد (يشغّله بو ناصر بيده فقط)
+- لم نحدّث reel-style-board وreel-text-humanizer لأنهما مكتوبان عندنا بصياغة مختلفة، ومراجعتهما منفصلة
+
 ## 1.60.0 (19 ديسمبر 2026)
 - reel-error-log: سجل الأخطاء المكلفة يعمل تلقائيًا مع كل عمل (طلب بو ناصر). يُقرأ قبل أول أداة، ويُسجَّل فيه فورًا كل خطأ كلّف وقتًا أو توكن أو رصيدًا عند Claude أو مساعد. السجل محلي على جهازه، والبند 6 في الخطوة صفر يفرضه
 - هذا البند كان على فرع محلي بو ناصر باسم 1.54.0 ولم يكن في main، ودُمج هنا فوق 1.59.0

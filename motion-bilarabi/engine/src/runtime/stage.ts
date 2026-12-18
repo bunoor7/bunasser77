@@ -92,7 +92,7 @@ export async function createStage(root: HTMLElement, sb: Storyboard): Promise<St
 
   const size = FORMAT_SIZE[sb.format]
   const safe = safeRect(sb.format)
-  const look = getLook(sb.look, sb.brand)
+  const look = getLook(sb.look, sb.brand, sb.variant)
   const duration = storyboardDuration(sb)
 
   Object.assign(root.style, {
@@ -308,9 +308,22 @@ export async function createStage(root: HTMLElement, sb: Storyboard): Promise<St
         return null
       }
       const selfStart = sc.start
+      // One space: a placed scene draws into a frame-sized box moved and scaled to its place in the
+      // world (the layer itself stays untouched: transitions write its transform).
+      let host = layer
+      if (sc.place) {
+        host = document.createElement('div')
+        const s = sc.place.scale
+        Object.assign(host.style, {
+          position: 'absolute', left: '0px', top: '0px', width: `${size.w}px`, height: `${size.h}px`, transformOrigin: '0 0',
+          transform: `translate(${(sc.place.x * size.w - (s * size.w) / 2).toFixed(2)}px, ${(sc.place.y * size.h - (s * size.h) / 2).toFixed(2)}px) scale(${s})`,
+        })
+        host.dataset.mbaPlace = ''
+        layer.append(host)
+      }
       const built = await prim.build(
         {
-          layer,
+          layer: host,
           size: { ...size },
           safe: { ...safe },
           look,
@@ -321,6 +334,7 @@ export async function createStage(root: HTMLElement, sb: Storyboard): Promise<St
           // The primitive sees a scene of length duration + preroll (its local 0 is `preroll` before
           // the scene start), so its exit still lands exactly at start + duration.
           duration: sc.duration + preroll,
+          ...(sb.loop ? { loop: duration } : {}),
           keyed: (key, field) => {
             const el = inCoveringScene(`[data-mba-key="${CSS.escape(key)}"]`)
             if (el) return el

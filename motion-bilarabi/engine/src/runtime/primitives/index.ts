@@ -28,6 +28,31 @@ import { captions } from './captions'
 import { arabicMove } from './arabic-move'
 import { effectList, liveCursor, voiceNote, commentDrop, headStack, predictKeys, dayDial, postWall, photoLook } from './creator-fx'
 import { cutout, orbitRing } from './cutout'
+import { editorialType } from './editorial'
+import { glitchText, zoomCallout } from './glitch'
+import { redPen, sketchWords } from './sketch'
+import { spaceField } from './space'
+import { screenMockup } from './screen-mockup'
+import { beatPulse } from './beat'
+import { bounceBall } from './physics'
+import { frameMarks } from './frame-marks'
+import { objectFrame } from './object-frame'
+import { nameStrip } from './name-strip'
+import { geoPattern, paperShapes } from './pack-fx'
+import { glassCard, orderSteps, pageFlyover, phoneReply } from './showcase-fx'
+import { gooMerge, photoGrid } from './merge-fx'
+import { orbCard } from './orb-card'
+import { htmlMotion } from './html-motion'
+import { hueField } from './hue-field'
+import { styledTitle } from './styled-title'
+import { uiMorph } from './ui-morph'
+import { halftoneField, springGraph } from './dots'
+import { beforeAfter, fanCards, funnel } from './concept-fx'
+import { gaugeRing, liveTimer, notifyStack, statBars } from './data-fx'
+import { beatSlam, glowWords, laserBeam, laserType, techGrid } from './laser'
+import { skillDeck, twinSync } from './skills-fx'
+import { codeFile, permissionPrompt } from './devtools'
+import { loadedDie, serverBatch, tokenOdds, tokenStream } from './odds'
 import { codeChat, contextWindow, knowledgeTimeline, misquote, signatureCard, webCrawl } from './explainer'
 import { heavyWord, saidWritten, viewfinder, wordCut } from './type-tricks'
 import { logoRow } from './logo-row'
@@ -107,5 +132,52 @@ registerPrimitive(knowledgeTimeline)
 registerPrimitive(signatureCard)
 registerPrimitive(webCrawl)
 registerPrimitive(misquote)
+registerPrimitive(tokenStream)
+registerPrimitive(tokenOdds)
+registerPrimitive(loadedDie)
+registerPrimitive(serverBatch)
+registerPrimitive(permissionPrompt)
+registerPrimitive(codeFile)
+registerPrimitive(skillDeck)
+registerPrimitive(twinSync)
+registerPrimitive(techGrid)
+registerPrimitive(laserType)
+registerPrimitive(editorialType)
+registerPrimitive(glitchText)
+registerPrimitive(zoomCallout)
+registerPrimitive(sketchWords)
+registerPrimitive(redPen)
+registerPrimitive(notifyStack)
+registerPrimitive(statBars)
+registerPrimitive(gaugeRing)
+registerPrimitive(liveTimer)
+registerPrimitive(spaceField)
+registerPrimitive(screenMockup)
+registerPrimitive(beatPulse)
+registerPrimitive(bounceBall)
+registerPrimitive(frameMarks)
+registerPrimitive(objectFrame)
+registerPrimitive(nameStrip)
+registerPrimitive(geoPattern)
+registerPrimitive(paperShapes)
+registerPrimitive(pageFlyover)
+registerPrimitive(phoneReply)
+registerPrimitive(orderSteps)
+registerPrimitive(glassCard)
+registerPrimitive(gooMerge)
+registerPrimitive(photoGrid)
+registerPrimitive(orbCard)
+registerPrimitive(htmlMotion)
+registerPrimitive(hueField)
+registerPrimitive(styledTitle)
+registerPrimitive(uiMorph)
+registerPrimitive(springGraph)
+registerPrimitive(halftoneField)
+registerPrimitive(beforeAfter)
+registerPrimitive(fanCards)
+registerPrimitive(funnel)
+registerPrimitive(laserBeam)
+registerPrimitive(glowWords)
+registerPrimitive(beatSlam)
 registerPrimitive(contextWindow)
 registerPrimitive(codeChat)

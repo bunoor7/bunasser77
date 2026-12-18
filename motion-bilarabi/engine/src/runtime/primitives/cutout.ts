@@ -1,4 +1,4 @@
-import { clamp01, easeInCubic, easeInOutCubic, easeOutBack, easeOutCubic, seg } from '../../core/ease'
+import { clamp01, easeInCubic, easeInOutCubic, easeInOutSine, easeOutBack, easeOutCubic, seg } from '../../core/ease'
 import { cutoutParams, matteId, orbitRingParams, type CutoutParams, type OrbitRingParams } from '../../core/params/cutout'
 import { videoFrameAt } from '../../core/video'
 import { FONT_MONO } from '../looks'
@@ -42,9 +42,12 @@ function drawOver(g: CanvasRenderingContext2D, img: HTMLImageElement, w: number,
   g.restore()
 }
 
-/** Matte → alpha: smoothstep between 110 and 190 (a crisp cut, no fringe of the room). */
+/**
+ * Matte → alpha: the matte is a true soft matte (MODNet), so it is kept soft — only the faint tails
+ * are trimmed (below 14 → clear, above 242 → solid). Hair strands stay see-through.
+ */
 const EDGE = Uint8ClampedArray.from({ length: 256 }, (_, v) => {
-  const x = Math.min(1, Math.max(0, (v - 110) / 80))
+  const x = Math.min(1, Math.max(0, (v - 14) / 228))
   return Math.round(255 * x * x * (3 - 2 * x))
 })
 
@@ -127,6 +130,29 @@ export const cutout: Primitive<CutoutParams> = {
     const clean = mk()
     const fill = mk()
     const grow = mk()
+    const band = mk()
+    /**
+     * The desk in front: with `below`, the clip's own pixels under the desk line (the desk, the
+     * laptop, the hands), sharp, faded in over `feather` above the line, drawn over the person and
+     * any clones so the copies sit behind the desk instead of carrying cut-out pieces of it.
+     */
+    const drawDesk = () => {
+      if (p.below === undefined) return
+      const y1 = p.below * h
+      const y0 = Math.max(0, y1 - Math.max(1, p.feather * h))
+      band.g.clearRect(0, 0, w, h)
+      band.g.drawImage(frame.c, 0, 0)
+      band.g.globalCompositeOperation = 'destination-in'
+      const gr = band.g.createLinearGradient(0, y0, 0, y1)
+      gr.addColorStop(0, 'rgba(0,0,0,0)')
+      gr.addColorStop(1, 'rgba(0,0,0,1)')
+      band.g.fillStyle = gr
+      band.g.fillRect(0, y0, w, h - y0)
+      band.g.globalCompositeOperation = 'source-over'
+      out.drawImage(band.c, 0, 0)
+    }
+    const deco = mk()
+    const deco2 = mk()
     const bw = mk()
     // grid mode: the cards of the carousel (slot −3..3, the middle one is picked), each a look of the clip.
     const LOOKS = ['none', 'sepia(0.35) contrast(1.1)', 'sepia(0.55) saturate(1.3)', 'saturate(1.6) contrast(1.15)', 'hue-rotate(35deg) saturate(1.3)', 'brightness(1.15) contrast(0.9)', 'grayscale(0.4) sepia(0.3)']
@@ -162,6 +188,12 @@ export const cutout: Primitive<CutoutParams> = {
       pivot = { x: best.x, y: best.y }
       return pivot
     }
+    // layers mode: the shot split into labelled glass panes in depth (room, you, list, type, sound).
+    const layers = p.mode === 'layers' ? buildLayers(ctx, p, view) : null
+    // The clean plate from `mba matte` (the real room), drawn once; without it the room is filled in per frame.
+    let platePx: ImageData | null = null
+    let plateTried = false
+    const roomOf = (f: ImageData) => platePx ?? cleanPlate(f, w, h)
     const frameImg = new Image()
     const matteImg = new Image()
     frameImg.decoding = matteImg.decoding = 'sync'
@@ -172,6 +204,15 @@ export const cutout: Primitive<CutoutParams> = {
       async update(localT) {
         const n = videoFrameAt(p, Math.max(0, localT), ctx.duration, ctx.fps)
         await Promise.all([load(frameImg, frameUrl(p.media, n)), load(matteImg, frameUrl(mid, n))])
+        if (p.plate && !plateTried) {
+          plateTried = true
+          const pi = new Image()
+          pi.decoding = 'sync'
+          await load(pi, p.plate)
+          const pc = mk()
+          drawCover(pc.g, pi, w, h, p.fit)
+          platePx = pc.g.getImageData(0, 0, w, h)
+        }
         frame.g.clearRect(0, 0, w, h)
         drawCover(frame.g, frameImg, w, h, p.fit)
         // The person: matte brightness → alpha.
@@ -179,26 +220,69 @@ export const cutout: Primitive<CutoutParams> = {
         drawCover(person.g, matteImg, w, h, p.fit)
         const m = person.g.getImageData(0, 0, w, h)
         const f = frame.g.getImageData(0, 0, w, h)
-        // A crisp edge: the matte's soft fringe (where the room bleeds through) is choked to a
-        // 1–2 px anti-aliased cut.
+        // The desk line: rows below it lose the person (a soft fade over `feather`).
+        const cutY = p.below === undefined ? h : p.below * h
+        const fadeH = Math.max(1, p.feather * h)
         for (let i = 0; i < m.data.length; i += 4) {
-          f.data[i + 3] = EDGE[m.data[i]!]!
+          const y = (i >> 2) / w
+          const keep = y < cutY ? 1 : Math.max(0, 1 - (y - cutY) / fadeH)
+          f.data[i + 3] = keep >= 1 ? EDGE[m.data[i]!]! : EDGE[m.data[i]!]! * keep
         }
         person.g.putImageData(f, 0, 0)
+        // Colour decontamination: a see-through edge pixel still carries the room's colour (a light
+        // or dark fringe in the hair). Its colour is replaced by the person's own colour nearby: the
+        // solid core of the cut-out (alpha ≥ 235) blurred — premultiplied, so only the person counts.
+        const core = new ImageData(new Uint8ClampedArray(f.data), w, h)
+        for (let i = 3; i < core.data.length; i += 4) if (core.data[i]! < 235) core.data[i] = 0
+        deco.g.putImageData(core, 0, 0)
+        deco2.g.clearRect(0, 0, w, h)
+        deco2.g.filter = `blur(${(10 * k).toFixed(1)}px)`
+        deco2.g.drawImage(deco.c, 0, 0)
+        deco2.g.filter = 'none'
+        const near = deco2.g.getImageData(0, 0, w, h).data
+        // The room behind each pixel (the clean plate) solves the compositing equation
+        // I = a·F + (1 − a)·B for the person's true colour F; faint pixels lean on the core colour.
+        const room = roomOf(f).data
+        let touched = false
+        for (let i = 0; i < f.data.length; i += 4) {
+          const a8 = f.data[i + 3]!
+          if (a8 === 0 || a8 >= 250) continue
+          const a = a8 / 255
+          const trust = Math.min(1, Math.max(0, (a - 0.12) / 0.45))
+          const hasCore = near[i + 3]! >= 4
+          for (let c = 0; c < 3; c++) {
+            const solved = Math.min(255, Math.max(0, (f.data[i + c]! - (1 - a) * room[i + c]!) / Math.max(a, 0.12)))
+            const fallback = hasCore ? near[i + c]! : solved
+            f.data[i + c] = fallback + (solved - fallback) * trust
+          }
+          touched = true
+        }
+        if (touched) person.g.putImageData(f, 0, 0)
         const t = Math.max(0, localT)
         const e = easeOutCubic(seg(t, p.at, p.at + p.dur))
+        if (layers) {
+          clean.g.putImageData(roomOf(f), 0, 0)
+          layers.draw(t, clean.c, person.c)
+          return
+        }
         out.clearRect(0, 0, w, h)
         if (p.background === 'blur') {
-          // Back focus: the room itself, only blurred (same light, same colour), overscanned a hair so
-          // the blur never pulls in an edge.
+          // Back focus: the room itself, only blurred — from the clean plate (the room without the
+          // person), so no blurred ghost of the person halos around them. Overscanned a hair so the
+          // blur never pulls in an edge.
+          clean.g.putImageData(roomOf(f), 0, 0)
           out.save()
           out.filter = `blur(${(p.blur * k * e).toFixed(2)}px)`
-          drawOver(out, frameImg, w, h, p.fit, 1 + 0.03 * e)
+          const over = 1 + 0.03 * e
+          out.translate(w / 2, h / 2)
+          out.scale(over, over)
+          out.translate(-w / 2, -h / 2)
+          out.drawImage(e > 0 ? clean.c : frame.c, 0, 0)
           out.restore()
         } else if (p.background === 'clean') {
           // The room without the person (blow away leaves the room behind): the shot as it is, and
           // over the person's place the room filled in from either side of each row, softened.
-          clean.g.putImageData(cleanPlate(f, w, h), 0, 0)
+          clean.g.putImageData(roomOf(f), 0, 0)
           drawCover(out, frameImg, w, h, p.fit)
           fill.g.clearRect(0, 0, w, h)
           fill.g.filter = `blur(${(22 * k).toFixed(1)}px)`
@@ -213,6 +297,15 @@ export const cutout: Primitive<CutoutParams> = {
           fill.g.drawImage(grow.c, 0, 0)
           fill.g.globalCompositeOperation = 'source-over'
           out.drawImage(fill.c, 0, 0)
+          if (p.dolly) {
+            // Dolly zoom: the empty room scales about the frame centre; the person is drawn over it unscaled.
+            const k2 = easeInOutSine(Math.min(1, t / Math.max(0.01, ctx.duration)))
+            const s = p.dolly[0] + (p.dolly[1] - p.dolly[0]) * k2
+            clean.g.clearRect(0, 0, w, h)
+            clean.g.drawImage(out.canvas, 0, 0)
+            out.clearRect(0, 0, w, h)
+            out.drawImage(clean.c, (w - w * s) / 2, (h - h * s) / 2, w * s, h * s)
+          }
         }
         if (p.mode === 'clones') {
           // A clone row: copies slide out from behind the person to both sides, smaller with
@@ -246,6 +339,7 @@ export const cutout: Primitive<CutoutParams> = {
           out.filter = `drop-shadow(0 ${(12 * k).toFixed(1)}px ${(18 * k).toFixed(1)}px rgba(0,0,0,0.4))`
           out.drawImage(person.c, 0, 0)
           out.restore()
+          drawDesk()
         } else if (p.mode === 'code') {
           // The whole frame turns into code. Above a scan line sweeping down, every cell becomes a
           // character of a code listing: the room in faint grey-green lines, the person in their own
@@ -485,7 +579,10 @@ export const cutout: Primitive<CutoutParams> = {
             }
           }
           out.globalAlpha = 1
-        } else out.drawImage(person.c, 0, 0)
+        } else {
+          out.drawImage(person.c, 0, 0)
+          drawDesk()
+        }
       },
     }
   },
@@ -548,4 +645,101 @@ export const orbitRing: Primitive<OrbitRingParams> = {
       },
     }
   },
+}
+
+/**
+ * layers mode: five full-frame panes in a 3D rig — the room (clean plate), you (the cut-out), the
+ * effect list, the type and the sound. Flat they compose the plain shot; from `at` over `dur` they
+ * pull apart in depth and turn to show their edges and labels, then fold back over the last 0.55 s.
+ */
+function buildLayers(ctx: Parameters<Primitive<CutoutParams>['build']>[0], p: CutoutParams, view: HTMLCanvasElement) {
+  const { w, h } = ctx.size
+  const k = w / 1080
+  view.style.display = 'none'
+  const stage = document.createElement('div')
+  Object.assign(stage.style, { position: 'absolute', inset: '0', overflow: 'hidden', background: '#0e1311', perspective: `${Math.round(2300 * k)}px`, perspectiveOrigin: '50% 46%' })
+  const rig = document.createElement('div')
+  Object.assign(rig.style, { position: 'absolute', inset: '0', transformStyle: 'preserve-3d' })
+  stage.append(rig)
+  ctx.layer.append(stage)
+  const pane = (label: string, z: number, withCanvas: boolean) => {
+    const d = document.createElement('div')
+    Object.assign(d.style, { position: 'absolute', inset: '0', boxSizing: 'border-box', borderRadius: `${Math.round(10 * k)}px` })
+    let g: CanvasRenderingContext2D | null = null
+    if (withCanvas) {
+      const c = document.createElement('canvas')
+      c.width = w
+      c.height = h
+      Object.assign(c.style, { position: 'absolute', inset: '0', width: `${w}px`, height: `${h}px` })
+      d.append(c)
+      g = c.getContext('2d')!
+    }
+    const tag = document.createElement('div')
+    Object.assign(tag.style, { position: 'absolute', top: `${Math.round(26 * k)}px`, right: `${Math.round(30 * k)}px`, fontFamily: FONT_MONO, fontWeight: "700", fontSize: `${Math.round(40 * k)}px`, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.88)', direction: 'rtl', whiteSpace: 'nowrap' })
+    lineUnit(tag, label)
+    d.append(tag)
+    rig.append(d)
+    return { d, tag, z, g }
+  }
+  const room = pane('الخلفية · ROOM', -430, true)
+  const me = pane('إنت · ME', -160, true)
+  // The list pane: a dark panel of effect names, one lit.
+  const list = pane('المؤثرات · LIST', 70, false)
+  const panel = document.createElement('div')
+  Object.assign(panel.style, { position: 'absolute', left: `${Math.round(60 * k)}px`, top: `${Math.round(270 * k)}px`, width: `${Math.round(330 * k)}px`, padding: `${Math.round(22 * k)}px`, boxSizing: 'border-box', background: 'rgba(16,40,30,0.94)', borderRadius: `${Math.round(18 * k)}px`, direction: 'rtl', fontFamily: ctx.look.fontBody, color: '#e8efe9' })
+  const ttl = document.createElement('div')
+  Object.assign(ttl.style, { fontSize: `${Math.round(22 * k)}px`, opacity: '0.7', marginBottom: `${Math.round(12 * k)}px` })
+  lineUnit(ttl, 'بهذا الفيديو')
+  panel.append(ttl)
+  p.items.forEach((it, i) => {
+    const row = document.createElement('div')
+    const on = i === p.lit
+    Object.assign(row.style, { fontSize: `${Math.round(30 * k)}px`, fontWeight: on ? '800' : '500', padding: `${Math.round(6 * k)}px ${Math.round(12 * k)}px`, borderRadius: `${Math.round(8 * k)}px`, background: on ? '#ffffff' : 'transparent', color: on ? '#10281e' : i < p.lit ? '#e8efe9' : 'rgba(232,239,233,0.5)' })
+    lineUnit(row, it)
+    panel.append(row)
+  })
+  list.d.append(panel)
+  // The type pane: the scene's word, big, in the display face.
+  const type = pane('النص · TYPE', 220, false)
+  const word = document.createElement('div')
+  Object.assign(word.style, { position: 'absolute', left: '0', right: '0', top: `${Math.round(h * 0.5)}px`, textAlign: 'center', fontFamily: ctx.look.fontDisplay, fontWeight: '900', fontSize: `${Math.round(200 * k)}px`, color: '#ffffff', textShadow: `0 ${Math.round(6 * k)}px ${Math.round(30 * k)}px rgba(0,0,0,0.45)` })
+  lineUnit(word, p.word)
+  type.d.append(word)
+  // The sound pane: a waveform across the lower third, the played part in the accent colour.
+  const sound = pane('الصوت · SOUND', 400, true)
+  const bars = Array.from({ length: 64 }, (_, i) => 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43)) * (0.6 + 0.4 * ctx.rng()))
+  const panes = [room, me, list, type, sound]
+  const accentVar = ctx.look.vars.accent
+  const accent = accentVar.startsWith('var(') ? getComputedStyle(ctx.layer).getPropertyValue(accentVar.slice(4, -1)).trim() || '#ff5a1f' : accentVar
+  return {
+    draw(t: number, cleanRoom: HTMLCanvasElement, personCanvas: HTMLCanvasElement) {
+      const open = easeInOutCubic(seg(t, p.at, p.at + p.dur))
+      const close = easeInOutCubic(seg(t, ctx.duration - 0.55, ctx.duration - 0.05))
+      const e = open * (1 - close)
+      room.g!.clearRect(0, 0, w, h)
+      room.g!.drawImage(cleanRoom, 0, 0)
+      me.g!.clearRect(0, 0, w, h)
+      me.g!.drawImage(personCanvas, 0, 0)
+      // Sound: the bars breathe with time; the played share grows.
+      const sg = sound.g!
+      sg.clearRect(0, 0, w, h)
+      const bw = (w * 0.84) / bars.length
+      const played = Math.min(1, t / Math.max(0.5, ctx.duration))
+      bars.forEach((b, i) => {
+        const amp = b * (0.7 + 0.3 * Math.sin(t * 9 + i * 0.8))
+        const bh = amp * h * 0.11
+        sg.fillStyle = i / bars.length < played ? accent : 'rgba(255,255,255,0.92)'
+        sg.fillRect(w * 0.08 + i * bw, h * 0.76 - bh / 2, Math.max(2, bw * 0.55), bh)
+      })
+      rig.style.transform = `translateZ(${(-560 * k * e).toFixed(1)}px) rotateY(${(-38 * e).toFixed(2)}deg) rotateX(${(4 * e).toFixed(2)}deg)`
+      panes.forEach((q, i) => {
+        q.d.style.transform = `translateZ(${(q.z * k * e).toFixed(1)}px)`
+        q.d.style.outline = e > 0.001 ? `${Math.max(1, Math.round(3 * k))}px solid rgba(255,255,255,${(0.6 * e).toFixed(3)})` : 'none'
+        q.d.style.background = i >= 2 && e > 0.001 ? `rgba(255,255,255,${(0.05 * e).toFixed(3)})` : 'transparent'
+        q.tag.style.opacity = e.toFixed(3)
+        // List, type and sound exist only while the shot is apart.
+        if (i >= 2) q.d.style.opacity = Math.min(1, e * 1.6).toFixed(3)
+      })
+    },
+  }
 }
