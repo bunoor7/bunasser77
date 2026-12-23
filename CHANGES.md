@@ -1,5 +1,14 @@
 # سجل bunasser77
 
+## 1.64.0 (23 ديسمبر 2026)
+- reel-library-index: فئتان جديدتان (الإنتاج والمونتاج، المحركات والأدوات)، وفهرسة السكلات الناقصة وسجل الأفكار، وفحص يطبع أي سكل غير مفهرس
+
+## 1.63.0 (23 ديسمبر 2026)
+- reel-library-index: سطر يذكّر بأداة «حرّك نصّك» من ISA Studio للعناوين العربية، دون نسخ كودها
+
+## 1.62.0 (23 ديسمبر 2026)
+- antialgorithm: سجل للأفكار السابقة (moves.py وhistory.py من mankidev/antialgorithm، رخصة MIT) حتى لا يتكرر الأسلوب
+
 ## 1.61.0 (19 ديسمبر 2026)
 - تحديث المهارات المنسوخة من مصادرها (طلب بو ناصر)
 - HyperFrames (9 مهارات: hyperframes وhyperframes-cli وhyperframes-registry وmedia-use وreverse-any-video وstyle-sampling وslideshow وfigma وremotion-to-hyperframes): من cfa0d0c إلى 0f64750. أهم الجديد لانشر plugin-cli.mjs الذي يثبّت إصدار الأوامر ويرفض القديم، وإخبار المستخدم قبل إرسال ملاحظة الاستخدام، وأوامر memory وdoctor وpreview --background
