@@ -13,6 +13,7 @@ description: "يكسر الخيار الآمن المتوسط اللي يطلع 
 - seed.py يعطي «منطقة»: في ريلات حبر أبيض المنطقة ثابتة (البحرين والخليج)، فتجاهل المحور أو أعد رميه بـ --only.
 - قوانين الخبر (BNA) والألقاب الرسمية لا يمسها السكل.
 - الاستخدام الأوضح: الكفر مع thumbnail-video، والهوك مع reel-hook-families-free-sfx، واختيار الستايل مع reel-style-board. اسأل نفسك «الافتراضي هنا هو…» ثم ابتعد عنه بسبب من موضوع الريل.
+- سجل الأفكار: قبل عرض أي اختيار غير افتراضي شغّل scripts/moves.py وقارن، وبعد العرض سجّل حركته بـ moves.py add بكلمات قليلة بلا اسم مشروع ولا محتوى (python على ويندوز). إذا كانت الجلسة سحابية فالسجل لا يبقى بعدها، فلا تعتمد عليه فيها.
 - check.py يحتاج numpy وPillow وcairosvg (pip install cairosvg على ويندوز).
 
 ---
@@ -138,6 +139,8 @@ This skill makes its own habits. An escape that worked once turns into the new s
 - A small town, a named craftsman, a quiet magic rule and an odd object in the last line.
 
 If your answer shares its main move with the last off-default answer you gave, it is a default now. Pick a different kind of move, or keep it only if you can say why this case needs it.
+
+You cannot see past sessions, so the moves are kept in a file. Before you show an off-default answer, run `python3 scripts/moves.py` to list the main moves of recent answers and compare yours with them. After you show it, record its main move in a few plain words: `python3 scripts/moves.py add "poster: x-ray method, deep blue ground, text cut by the edge"`. Name the move, not the project or the user's content.
 
 ## Check before showing
 
