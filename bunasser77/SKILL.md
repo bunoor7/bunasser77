@@ -1,6 +1,6 @@
 ---
 name: bunasser77
-description: المدخل الرئيسي لبلقن بو ناصر للفيديو والريلز والعرض الحي. يحدد نوع الطلب ويوجّهه للمهارة المناسبة داخل البلقن (ريل كلام، موشن، بودكاست، مونتاج، كفر، دافنشي، الشاشة فوق الراس، إيجنت الريلز، العرض الحي، وأدوات الاستوديو ffmpeg وwatch وHyperFrames وRemotion). Use when user says "بوناصر٧٧"، "بوناصر77"، "bunasser77"، or "حبر أبيض" about a video, reel, cover, montage or sound effects, or asks for any video, reel, cover or live presentation without naming a specific skill.
+description: المدخل الرئيسي لبلقن بو ناصر للفيديو والريلز والعرض الحي. يحدد نوع الطلب ويوجّهه للمهارة المناسبة داخل البلقن (ريل كلام، موشن، بودكاست، مونتاج، كفر، كاروسيل، دافنشي، الشاشة فوق الراس، إيجنت الريلز، العرض الحي، وأدوات الاستوديو ffmpeg وwatch وHyperFrames وRemotion). Use when user says "بوناصر٧٧"، "بوناصر77"، "bunasser77"، or "حبر أبيض" about a video, reel, cover, montage or sound effects, or asks for any video, reel, cover or live presentation without naming a specific skill.
 ---
 
 # بوناصر٧٧
@@ -44,6 +44,7 @@ description: المدخل الرئيسي لبلقن بو ناصر للفيديو
 | مجسّم ثلاثي الأبعاد حقيقي (GLB) من نص أو صورة: جهاز يدور ويتفكك، منتج، شخصية بهيكل عظمي وحركة | `bunasser77:tripo-3d` |
 | ريل مراجعة منتج بتعليق صوتي وخطوط تتبع القطعة | `bunasser77:review-video` |
 | كفر ريل أو ثمبنيل يوتيوب | `bunasser77:thumbnail-video` |
+| كاروسيل إنستغرام، شرائح ثابتة أو متحركة | `bunasser77:carousel-slides` |
 | إضاءة لقطة لصورة أو فيديو مولّد: ثلاث إضاءات ببرومبتات جاهزة من 13 عبارة حرفية | `bunasser77:lighting-director` |
 | ريل حبر أبيض من الصفر (رصد القضية، السكربت، ثم المونتاج) | `bunasser77:instagram-reels-agent` |
 | عرض تقديمي يمشي بالصوت (شاشة العرض الحي) | `bunasser77:live-stage-deck` |
