@@ -21,6 +21,7 @@
 | tripo-3d | مجسّم ثلاثي الأبعاد (GLB أو FBX) من نص أو صورة بأداة Tripo CLI، يدخل فيلم الموشن ويدور أو يتفكك أو يتحرك |
 | review-video | ريل مراجعة منتج بتعليق صوتي |
 | thumbnail-video | كفر الريل وثمبنيل يوتيوب |
+| carousel-slides | كاروسيل عربي بهوية حبر أبيض، شرائح ثابتة أو متحركة، مجانًا على الجهاز |
 | davinci-video | تايملاين قابل للتعديل في دافنشي ريزولف ستوديو |
 | davinci-learn-from-edits | يتعلّم ذوق بو ناصر من تعديلاته في دافنشي |
 | instagram-reels-agent | إيجنت ريلز «حبر أبيض» من الرصد إلى المونتاج |
@@ -34,6 +35,7 @@
 | الصوت الحقيقي | real-sfx، real-sound، earshot |
 | ستايلات وبنى | reel-teaser-structure، reel-word-synced-board، reel-cutpaper-vox-style، reel-explainer-styles-archive، reel-style-fingerprint، overhead-screen-zoomout، reel-pause-policy، cinematic-camera-prompt-vocab، lighting-director، paper-popup-animation |
 | الصوت والأصول | reel-sound-tools-install، voicestudio-local-voice، reel-free-assets-sources |
+| الكاروسيل | carousel-slides |
 | المراجعة والجهاز | reel-review-tools، reel-windows-mcp-tools، video-tool-verdict |
 | بعد النشر | reel-performance-review، social-hook-performance-lab |
 
