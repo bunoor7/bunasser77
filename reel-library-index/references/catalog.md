@@ -47,6 +47,7 @@
 | كابشن متحرك | caption-clip-wipe، caption-editorial-emphasis، تمييز الكلمة | كابشن بتوقيت الكلمة | `hyperframes-registry` و`remotion-captions` و`video-ad-editor` |
 | نص يُكتب أو يُفكّ | آلة كاتبة، فك تشفير، لوحة مطار | كشف معلومة أو كود | `motion-prompt-library` (18-typewriter، 33-scramble-decode، 10-split-flap)، و`motion-effects-bank` (Typewriter) |
 | نص ثلاثي الأبعاد | حروف بارزة تدور | عنوان قوي أو خاتمة | `motion-prompt-library` (46-extrude-type)، و`video-ad-editor/motion` (TextGeometry) |
+| 120 حركة نص (CutBoost Text) | كشيدة، تساقط النقاط، مدار النقاط، كتابة بالقلم، اتصال الحروف، وحركات إبراز وكابشن | عنوان أو هوك عربي، بخلفية شفافة أو فوق الفيديو، بلا صوت | `cutboost-text` |
 | حرّك نصّك (ISA Studio، أداة خارجية) | 48 حركة عنوان عربي كقطعة واحدة بلا تفكك الحروف، وتصدير MP4 أو فريمات PNG شفافة، 9:16 و16:9 و1:1، من 2 إلى 5 ثوانٍ، بلا صوت | عنوان من سطر أو سطرين يوضع فوق الفيديو في دافنشي. بلا رخصة، فلا يُنسخ كودها إلى البلقن قبل إذن @isafares.tech | خارج البلقن: ISA-Text-Moves-48.zip (محفوظ في Drive عند بو ناصر)، يُفك ويُفتح index.html في Chrome |
 | افتتاحيات عربية | هوك يوقف التمرير، مد عربي، مورف | أول ثانيتين | `mutqin-motion-prompts` |
 | كاينتك تايبوغرافي مولّد | فيديو نص حركي من هيغزفيلد كاتانا | حين يُطلب توليد لا بناء | `katana-higgsfield-tips` |
