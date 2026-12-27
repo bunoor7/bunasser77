@@ -1,0 +1,65 @@
+// 3 · Paper Cut: a table, scissors and coloured paper. Everything is torn, taped and moved by hand twelve times a second.
+(() => {
+  'use strict';
+  const CB = globalThis.CB, {clamp, mix, seg, E, TAU, jit, rnd} = CB, {sin, cos, max, min, floor, round, PI} = Math;
+  /** ink on light paper, paper white on the red, the blue and the black */
+  const ink = (p, bg) => bg === p.red || bg === p.blue || CB.luma(bg) < .12 ? p.white : p.ink;
+  const sheets = p => [p.white, p.yellow, p.pink, p.blue, p.ink], beat = s => floor(s.T * 4 + 1e-3);
+  /** how far a piece still has to travel: hands place it in four grabs, not in a glide */
+  const grab = k => k >= .75 ? [0, 0] : k >= .5 ? [.06, -.35] : k >= .25 ? [.22, .8] : [1, 2.2];
+  function piece(c, x, y, w, h, col, {seed = 1, u = 1, rough = 5, shadow = 1, core = true, step = 13} = {}) {
+    const a = CB.torn(x, y, w, h, {seed, rough: rough * u, step: step * u}), b = CB.torn(x + 3 * u, y + 2 * u, w - 7 * u, h - 6 * u, {seed: seed + 31, rough: rough * .9 * u, step: step * u});
+    c.save(); if (shadow) { c.shadowColor = 'rgba(30,18,8,.34)'; c.shadowBlur = 16 * u * shadow; c.shadowOffsetY = 8 * u * shadow; c.shadowOffsetX = 3 * u * shadow; } CB.trace(c, a, true); c.fillStyle = core ? '#FFFDF7' : col; c.fill(); c.restore(); if (core) { CB.trace(c, b, true); c.fillStyle = col; c.fill(); }
+    c.save(); CB.trace(c, a, true); c.clip(); c.globalAlpha = .5; c.translate(x, y); CB.grain(c, w + 20 * u, h + 20 * u, {seed: 3, scale: 1, amount: .16, zoom: 1.6 * u, dx: -10 * u, dy: -10 * u}); c.restore();
+  }
+  const tape = (c, x, y, a, u, w = 118) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(255,252,232,.66)'; c.shadowColor = 'rgba(40,30,10,.18)'; c.shadowBlur = 6 * u; const h = 36 * u; w *= u; c.beginPath(); c.moveTo(-w / 2, -h / 2); for (let i = 0; i <= 6; i++) c.lineTo(-w / 2 + (i % 2 ? 6 : 0) * u, -h / 2 + h * i / 6); c.lineTo(w / 2, h / 2); for (let i = 6; i >= 0; i--) c.lineTo(w / 2 - (i % 2 ? 6 : 0) * u, -h / 2 + h * i / 6); c.fill(); c.restore(); };
+  function dots(c, cx, cy, r, col, u, gap = 17) { c.fillStyle = col; const g = gap * u; for (let y = -r; y <= r; y += g) for (let x = -r + (round(y / g) % 2 ? g / 2 : 0); x <= r; x += g) { const d = Math.hypot(x, y) / r; if (d > 1) continue; c.beginPath(); c.arc(cx + x, cy + y, g * .42 * (1 - d * .75), 0, TAU); c.fill(); } }
+  /** a picture as a cut-out sticker: white rim, flat paper colours, printed dots */
+  const sticker = (s, m, size, main, acc) => CB.keep(['paper', m, round(size), main, acc, s.p.ink].join(), size * 1.3, size * 1.3, (c, W) => {
+    const q = size / 100, parts = CB.iconParts(m), {p} = s, col = {m: main, a: acc, w: p.white, k: p.ink}; c.translate(W / 2 - size / 2, W / 2 - size / 2); c.scale(q, q); c.lineJoin = c.lineCap = 'round'; c.save(); c.shadowColor = 'rgba(30,18,8,.4)'; c.shadowBlur = size * .035; c.shadowOffsetY = size * .022; c.lineWidth = 13; c.strokeStyle = c.fillStyle = '#FFFDF7';
+    const rim = CB.canvas(W, W), r = rim.getContext('2d'); r.setTransform(c.getTransform()); r.lineJoin = r.lineCap = 'round'; r.lineWidth = 13; r.strokeStyle = r.fillStyle = '#FFFDF7'; for (const a of parts) { CB.trace(r, a.pts, a.closed); r.stroke(); if (a.role !== 'l') r.fill(); } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(rim, 0, 0); c.restore(); rim.width = 0; let last = p.white;
+    for (const a of parts) { CB.trace(c, a.pts, a.closed); if (a.role === 'l') { c.lineWidth = 6; c.strokeStyle = CB.on(last, p.ink, p.white); c.stroke(); continue; } c.fillStyle = last = col[a.role]; c.fill(); if (a.role === 'm' || a.role === 'a') { c.save(); c.clip(); c.globalAlpha = .2; for (let y = 0; y < 104; y += 5) for (let x = (y / 5 % 2) * 2.5; x < 104; x += 5) { const g = (x + y) / 200; c.fillStyle = CB.luma(col[a.role]) > .18 ? p.ink : p.white; c.beginPath(); c.arc(x, y, 2.1 * g, 0, TAU); c.fill(); } c.restore(); } }
+  });
+
+  CB.style('paper', {
+    ar: 'قص ولصق', en: 'Paper Cut', fonts: ['lalezar'], step: 12, cut: .5, lead: .22, cutCue: 'paper',
+    looks: {
+      kraft: {ar: 'كرافت', en: 'Kraft', p: {ground: '#DCCDAF', ink: '#1E1A18', white: '#FBF5E8', yellow: '#FFC42E', pink: '#FF86A8', blue: '#1F56C9', red: '#E93B2D'}},
+      candy: {ar: 'حلوى', en: 'Candy', p: {ground: '#FFC9D6', ink: '#3A1230', white: '#FFF8F2', yellow: '#FFE066', pink: '#FF6FA3', blue: '#4F46E5', red: '#F2542D'}},
+      olive: {ar: 'زيتي', en: 'Olive', p: {ground: '#C9CBA3', ink: '#22281B', white: '#FFF7E6', yellow: '#F2B134', pink: '#F4A08A', blue: '#2E6F5E', red: '#D1432B'}},
+    },
+    ground(s) {
+      const {c, W, H, p, u} = s, b = beat(s), im = CB.keep(['table', W, H, s.i % 4, p.ground, p.yellow, p.blue].join(), W, H, (k, w, h) => {
+        k.fillStyle = p.ground; k.fillRect(0, 0, w, h); CB.grain(k, w, h, {seed: 5, scale: 9, amount: .07, zoom: 2.4 * u}); CB.grain(k, w, h, {seed: 9, scale: 1, amount: .1, zoom: 1.5 * u}); k.lineWidth = 1.4 * u; for (let i = 0; i < 260; i++) { k.strokeStyle = i % 2 ? 'rgba(90,60,20,.16)' : 'rgba(255,250,230,.28)'; const x = rnd(i, 1) * w, y = rnd(i, 2) * h, a = rnd(i, 3) * TAU, l = (8 + rnd(i, 4) * 26) * u; k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x + cos(a) * l * .5 + jit(i, 5) * 6 * u, y + sin(a) * l * .5, x + cos(a) * l, y + sin(a) * l); k.stroke(); }
+        const v = s.i % 4, C = [[p.blue, p.yellow, p.pink], [p.red, p.blue, p.yellow], [p.pink, p.yellow, p.blue], [p.yellow, p.red, p.white]][v], big = (x, y, ww, hh, a, col, sd) => { k.save(); k.translate(x * w, y * h); k.rotate(a); piece(k, -ww * w / 2, -hh * h / 2, ww * w, hh * h, col, {seed: sd, u, rough: 13, step: 22}); k.restore(); };
+        big(v % 2 ? .02 : .98, .05, .62, .2, v % 2 ? .3 : -.26, C[0], 11 + v); big(v % 2 ? 1 : 0, .93, .8, .22, v % 2 ? -.16 : .2, C[1], 21 + v); dots(k, (v % 2 ? .93 : .07) * w, .3 * h, 190 * u, C[2], u); dots(k, (v % 2 ? .1 : .9) * w, .74 * h, 150 * u, p.ink, u, 15);
+      }); c.drawImage(im, jit(b, 3) * 1.5 * u - 2 * u, jit(b, 4) * 1.5 * u - 2 * u, W + 4 * u, H + 4 * u);
+    },
+    /** a torn sheet is pulled across the table: it covers one picture and uncovers the next */
+    join(s, q, A, B, o) { const {c, W, H, p, u} = s, col = sheets(p)[1 + (s.i + (o.wrap ? 1 : 0)) % 3], d = s.i % 2 ? 1 : -1, x = mix(-1.35, 1.35, q) * W * d; (q < .5 ? A : B)(); piece(c, x - W * .16, -60 * u, W * 1.32, H + 120 * u, col, {seed: 41 + s.i + floor(q * 9), u, rough: 22, step: 26, shadow: 2.4}); },
+    say(s, text, cx, cy, w, h, o) {
+      const {c, p, u} = s, role = o.role || 'title', b = beat(s), flat = role === 'item', strip = role === 'sub';
+      if (strip) { const L = s.L(text, {size: 68 * u, maxW: w * .9, maxH: h}), k = seg(s.t, o.t, o.t + .3); s.cue(o.t, 'paper', .6); if (k <= 0) return o.t; const [far, r] = grab(k); c.save(); c.translate(cx + far * -s.dir * 300 * u + jit(b, 21) * 2 * u, cy); c.rotate(-.018 * s.dir + r * .12 + jit(b, 22) * .004); piece(c, -L.w / 2 - 40 * u, -L.h / 2 - 24 * u, L.w + 80 * u, L.h + 48 * u, p.white, {seed: 61, u, rough: 4}); c.fillStyle = p.ink; for (const wd of L.words) CB.word(c, L, wd); c.restore(); return o.t + .35; }
+      if (flat) return CB.speak(s, text, cx, cy, w, h, o, {gap: .08, d: .16, lead: 1.2}, (wd, k, L, t0) => { s.cue(t0, 'tick', .35); if (k <= 0) return; c.save(); c.translate(wd.x + wd.w / 2 + jit(b + wd.i, 31) * 1.2 * u, wd.y); c.rotate((k < .5 ? .09 : 0) + jit(b + wd.i, 32) * .006); c.fillStyle = wd.mark ? p.red : p.ink; CB.word(c, L, wd, 'fill', -wd.w / 2, 0); c.restore(); });
+      const col = sheets(p); return CB.speak(s, text, cx, cy, w * .9, h * .92, o, {gap: .13, d: .34, lead: 1.46, space: 2.3}, (wd, k, L, t0) => {
+        s.cue(t0, 'paper', .7); if (k <= 0) return; const n = wd.i + (o.seed || 0) * 2 + s.i, bg = wd.mark ? p.red : col[[0, 1, 4, 2, 3][n % 5]], [far, r] = grab(k), pad = L.size * .15, ln = L.lines[wd.line]; c.save(); c.translate(wd.x + wd.w / 2 + far * jit(n, 1) * 420 * u + jit(b + n, 41) * 2.2 * u, ln.top + ln.h / 2 + far * -260 * u + jit(b + n, 42) * 2.2 * u); c.rotate(jit(n, 2) * .055 + r * .2 * (n % 2 ? 1 : -1) + jit(b + n, 43) * .012); const z = 1 + far * .35 + (wd.mark ? .06 : 0); c.scale(z, z); piece(c, -wd.w / 2 - pad, -ln.h / 2 - pad * .7, wd.w + pad * 2, ln.h + pad * 1.4, bg, {seed: 70 + n, u, rough: 5}); c.fillStyle = ink(p, bg); CB.word(c, L, wd, 'fill', -wd.w / 2, wd.y - ln.top - ln.h / 2); c.restore();
+      });
+    },
+    pic(s, m, cx, cy, size, t, o = {}) {
+      const {c, p, u} = s, k = seg(s.t, t, t + .36), b = beat(s), n = (o.i || 0) + s.i; s.cue(t, 'snip', .8); if (k <= 0) return; const [far, r] = grab(k); c.save(); c.translate(cx + far * s.dir * 340 * u + jit(b + n, 51) * 2.5 * u, cy - far * 200 * u + jit(b + n, 52) * 2.5 * u); c.rotate((o.small ? .05 : .07) * (n % 2 ? 1 : -1) + r * .22 + jit(b + n, 53) * .014);
+      if (typeof m !== 'string') { const a = m.width / m.height, w = min((o.w || size) * .9, (o.h || size) * .86 * a), h = w / a, f = 22 * u; piece(c, -w / 2 - f, -h / 2 - f, w + f * 2, h + f * 3.6, p.white, {seed: 88, u, rough: 2.4, core: false, shadow: 1.5}); CB.cover(c, m, -w / 2, -h / 2, w, h); c.save(); c.globalAlpha = .25; c.translate(-w / 2, -h / 2); c.beginPath(); c.rect(0, 0, w, h); c.clip(); CB.grain(c, w, h, {seed: 4, amount: .18, zoom: 1.4 * u}); c.restore(); tape(c, -w / 2, -h / 2 - f * .4, -.7, u); tape(c, w / 2, -h / 2 - f * .4, .66, u); c.restore(); return; }
+      const pair = o.tone === 'bad' ? [p.ink, '#9C9484'] : [[p.blue, p.yellow], [p.red, p.yellow], [p.pink, p.blue], [p.yellow, p.red]][n % 4], im = sticker(s, m, size, ...pair), w = im.width; c.drawImage(im, -w / 2, -w / 2); c.restore();
+    },
+    plate(s, x, y, w, h, t, o) { const {c, p, u} = s, k = seg(s.t, t, t + .3), b = beat(s); s.cue(t, 'paper'); if (k <= 0) return; const [far, r] = grab(k), col = o.tone === 'bad' ? '#CFC6B4' : o.tone === 'good' ? p.yellow : p.white; c.save(); c.translate(x + w / 2 + far * (o.i % 2 ? 1 : -1) * 500 * u, y + h / 2 + jit(b + o.i, 62) * 1.6 * u); c.rotate((o.i % 2 ? .012 : -.012) + r * .06 + jit(b + o.i, 61) * .003); piece(c, -w / 2, -h / 2, w, h, col, {seed: 100 + o.i, u, rough: 7, step: 17, shadow: 1.2}); if (o.tone) tape(c, 0, -h / 2, .04 * (o.i ? 1 : -1), u, 150); else tape(c, s.dir * w * .5, -h * .4, .7 * s.dir, u, 96); c.restore(); },
+    badge(s, str, cx, cy, size, t, o = {}) { const {c, p, u} = s; if (s.t < t) return; const b = beat(s), col = [p.red, p.blue, p.pink, p.yellow][(o.i || 0) % 4], r = size / 2; c.save(); c.translate(cx, cy); c.rotate(jit(b + (o.i || 0), 71) * .03); c.shadowColor = 'rgba(30,18,8,.35)'; c.shadowBlur = 10 * u; c.shadowOffsetY = 5 * u; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, k = r * (1 + jit(i, 72 + (o.i || 0)) * .03); c.lineTo(cos(a) * k, sin(a) * k); } c.closePath(); c.fillStyle = col; c.fill(); c.shadowColor = 'transparent'; CB.label(c, str, 0, size * .2, {font: s.font, size: size * .62, color: CB.on(col, p.ink, p.white)}); c.restore(); },
+    tag(s, text, cx, cy, t, o = {}) {
+      const {c, p, u} = s, z0 = (o.button ? 80 : 58) * u, w0 = CB.width(text, s.font, z0), z = min(z0, z0 * ((o.w || s.box.w) - z0 * 1.4) / w0), w = w0 * z / z0 + z0 * 1.2, k = seg(s.t, t, t + .3), b = beat(s); s.cue(t, 'snip'); if (k <= 0) return; const [far, r] = grab(k), bg = o.button ? p.red : o.tone === 'good' ? p.red : p.ink; c.save(); c.translate(cx, cy - far * 160 * u); c.rotate(-.03 * s.dir + r * .1 + (o.button ? jit(b, 81) * .02 : 0)); piece(c, -w / 2, -z0 * .82, w, z0 * 1.64, bg, {seed: 120, u, rough: 4}); CB.label(c, text, 0, z * .32, {font: s.font, size: z, color: ink(p, bg)}); c.restore();
+    },
+    /** a number cut out of magazines, one digit at a time */
+    fig(s, value, cx, cy, w, h, t) {
+      const {c, p, u} = s, chars = [...String(value)], now = [...CB.counter(value)(E.out(seg(s.t, t, t + .9)))], pad = [...now]; while (pad.length < chars.length) pad.splice(chars.findIndex(x => /[\d٠-٩]/.test(x)), 0, ' '); const gap = .16, z = min(h * 1.05, w / (chars.reduce((n, x) => n + CB.width(x, s.font, 1) + gap * 1.7, 0))), b = beat(s), col = sheets(p); let x = cx - chars.reduce((n, ch) => n + CB.width(ch, s.font, z) + gap * 1.7 * z, 0) / 2; s.cue(t, 'rise', .7); s.cue(t + .9, 'snip');
+      chars.forEach((ch, i) => { const cw = CB.width(ch, s.font, z) + gap * 1.7 * z, k = seg(s.t, t + i * .09, t + i * .09 + .3); if (k > 0) { const [far, r] = grab(k), bg = col[[1, 3, 0, 2, 4][(i + s.i) % 5]]; c.save(); c.translate(x + cw / 2, cy - far * 300 * u + jit(i, 91) * z * .03); c.rotate(jit(i, 92) * .07 + r * .15 + jit(b + i, 93) * .012); piece(c, -cw * .48, -z * .56, cw * .96, z * 1.12, bg, {seed: 140 + i, u, rough: 5}); CB.label(c, pad[i] || '', 0, z * .33, {font: s.font, size: z, color: ink(p, bg)}); c.restore(); } x += cw; });
+    },
+    link(s, pts, t, d) { const {c, p, u} = s; if (s.t < t) return; const P = CB.partial(CB.curve(pts), seg(s.t, t, t + d)), b = beat(s); c.fillStyle = p.red; for (let i = 0; i + 3 < P.length; i += 7) CB.brush(c, P.slice(i, i + 5), 17 * u, {seed: b % 3 + i, rough: .8, taper: .2}); void sin; void PI; void clamp; void max; },
+  });
+})();

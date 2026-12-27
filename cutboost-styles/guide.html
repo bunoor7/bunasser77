@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutBoost Styles: دليل الستايلات</title>
+<link rel="stylesheet" href="engine/fonts.css">
+<style>
+:root{--bg:#0B0C10;--card:#15171D;--card2:#1D2028;--line:#2A2E38;--text:#F2F2F0;--muted:#A9ADB7;--lime:#C6FF3D;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:120px}body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.7 "Segoe UI",Tahoma,"CBS Plex Medium",sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:0 24px}h1,h2,h3{font-family:"CBS Plex",sans-serif;line-height:1.2;margin:0}h1{font-size:clamp(36px,6vw,64px)}h1 b{color:var(--lime);font-weight:inherit}h2{font-size:28px;margin:64px 0 8px}
+header{padding:44px 0 24px}header p,.lead{color:var(--muted);max-width:64ch;margin:10px 0 0}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;color:inherit;text-decoration:none;display:inline-block}.btn:hover{border-color:#4a505e}.btn.go{background:var(--lime);border-color:var(--lime);color:#111;font-weight:700}.btn[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(11,12,16,.94);border-block:1px solid var(--line);padding:12px 0}.bar .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bar input{flex:1 1 260px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.seg{display:flex;gap:6px}
+.style{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:36px;align-items:center;padding:40px 0;border-bottom:1px solid var(--line)}
+.stage{background:#000;border-radius:18px;overflow:hidden;display:grid;place-items:center}.stage canvas{display:block;width:100%;height:auto}
+.wide .style{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
+.style h3{font-size:34px}.style h3 small{font:500 16px "Segoe UI",Tahoma,sans-serif;color:var(--muted);margin-inline-start:10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:16px 0}dt{color:var(--muted)}dd{margin:0}
+.looks{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.looks button{display:flex;gap:8px;align-items:center}.sw{display:flex;border-radius:5px;overflow:hidden}.sw i{width:12px;height:18px}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:start;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}td code{background:var(--card2);border-radius:6px;padding:3px 8px;display:inline-block;font:15px/1.7 "Segoe UI",Tahoma,sans-serif;overflow-wrap:anywhere;unicode-bidi:plaintext}td p{margin:0;color:var(--muted)}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:18px}.pics button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 4px 8px;text-align:center;line-height:1.35;font-size:14px}.pics button:hover{border-color:var(--lime)}.pics canvas{width:48px;height:48px;display:block;margin:0 auto 6px}
+ol{padding-inline-start:22px}#toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;background:var(--lime);color:#111;padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+footer{padding:48px 0;color:var(--muted)}footer a{color:inherit}
+@media(max-width:760px){html{scroll-padding-top:16px}.bar{position:static}.style,.wide .style{grid-template-columns:1fr;gap:20px}.stage{max-width:300px;margin:auto;width:100%}.wide .stage{max-width:none}.scenes thead{display:none}.scenes tr,.scenes td{display:block;border:0;padding:4px 0}.scenes tr{border-bottom:1px solid var(--line);padding:12px 0}}
+</style>
+<script src="engine/core.js"></script><script src="engine/icons.js"></script><script src="engine/film.js"></script>
+<script src="engine/styles/1-line.js"></script><script src="engine/styles/2-beat.js"></script><script src="engine/styles/3-paper.js"></script><script src="engine/styles/4-archive.js"></script><script src="engine/styles/5-ink.js"></script><script src="engine/styles/6-studio.js"></script><script src="engine/styles/7-grid.js"></script><script src="engine/styles/8-pixel.js"></script><script src="engine/styles/9-iso.js"></script><script src="engine/styles/10-zellige.js"></script><script src="engine/about.js"></script>
+</head>
+<body>
+<header><div class="wrap"><h1>CutBoost <b>Styles</b></h1><p data-t="lead"></p></div></header>
+<div class="bar"><div class="wrap"><input id="line" maxlength="80"><div class="seg" id="sizes"></div><button class="btn" id="pause"></button><button class="btn" id="lang"></button></div></div>
+<main class="wrap">
+<section id="start"><h2 data-t="startH"></h2><ol id="steps"></ol></section>
+<section><h2 data-t="stylesH"></h2><p class="lead" data-t="stylesP"></p><div id="styles"></div></section>
+<section><h2 data-t="scenesH"></h2><p class="lead" data-t="scenesP"></p><table class="scenes"><thead><tr id="heads"></tr></thead><tbody id="scenes"></tbody></table></section>
+<section><h2 data-t="picsH"></h2><p class="lead" data-t="picsP"></p><div class="pics" id="pics"></div></section>
+</main>
+<footer><div class="wrap"><span data-t="foot"></span> <a href="https://cutboost.com/free">cutboost.com/free</a></div></footer>
+<div id="toast" role="status"></div>
+<script>
+const T = {
+  ar: {title: 'CutBoost Styles: دليل الستايلات', lead: 'عشرة ستايلات تحوّل سكربتاً قصيراً إلى فيديو جاهز. اكتب جملتك في الشريط، وشاهدها في كل ستايل، ثم انسخ الطلب وأرسله إلى مساعدك.', ph: 'اكتب جملتك هنا، وضع *نجمتين* حول الكلمة المهمة', pause: 'إيقاف الحركة', play: 'تشغيل الحركة', other: 'English',
+    startH: 'كيف تبدأ', steps: ['أعطِ Claude Code أو Codex ملف cutboost-styles.zip وقل له: «ثبّت هذه المهارة عندي».', 'ابدأ محادثة جديدة.', 'انسخ أي طلب من هذه الصفحة، وغيّر الكلمات، وأرسله. يصلك الفيديو في المجلد الذي تختاره.'],
+    stylesH: 'الستايلات العشرة', stylesP: 'اضغط على لون لتراه. الحركة هنا معاينة مصغّرة بلا صوت، والفيديو النهائي أوضح وأنعم ومعه المؤثرات.', best: 'الأنسب لـ', tip: 'نصيحة', copy: 'انسخ الطلب', copied: 'تم النسخ',
+    scenesH: 'كيف تكتب المشاهد', scenesP: 'كل سطر مشهد. من خمسة إلى تسعة أسطر تكفي لفيديو قصير.', heads: ['المشهد', 'تكتب هكذا', 'القاعدة'], picsH: 'الصور الجاهزة', picsP: 'ضع الاسم بين [ ] في آخر السطر، بالعربية أو الإنجليزية. اضغط على الصورة لتنسخ اسمها. ولصورتك أنت اكتب اسم الملف: [photo.jpg].', foot: 'مهارة مجانية من CutBoost. المزيد على',
+    line: 'فكرتك تستحق *فيديو*', demo: ['الطريق: تطلب [chat] > تعاين [eye] > تنشر [check]', '+10 ستايلات جاهزة [film]', 'ابدأ *اليوم* / cutboost.com/free [rocket]'], ask: (s, l, z, t) => `اعمل فيديو بستايل «${s}» وألوان ${l} بمقاس ${z}:\n${t}`},
+  en: {title: 'CutBoost Styles: the guide', lead: 'Ten styles that turn a short script into a finished video. Type your sentence in the bar, watch it in every style, then copy the request and send it to your assistant.', ph: 'Type your sentence, with *stars* around the word that matters', pause: 'Pause motion', play: 'Play motion', other: 'العربية',
+    startH: 'How to start', steps: ['Give Claude Code or Codex the file cutboost-styles.zip and say: "Install this skill for me".', 'Start a new chat.', 'Copy any request on this page, change the words and send it. The video lands in the folder you choose.'],
+    stylesH: 'The ten styles', stylesP: 'Press a colour to see it. This is a small silent preview; the finished video is sharper, smoother and has its sound effects.', best: 'Best for', tip: 'Tip', copy: 'Copy the request', copied: 'Copied',
+    scenesH: 'How to write the scenes', scenesP: 'Every line is a scene. Five to nine lines are enough for a short video.', heads: ['Scene', 'Write it like this', 'The rule'], picsH: 'The built-in pictures', picsP: 'Put the name between [ ] at the end of a line, in Arabic or English. Press a picture to copy its name. For your own, write the file name: [photo.jpg].', foot: 'A free skill by CutBoost. More at',
+    line: 'Your idea deserves *motion*', demo: ['The way: ask [chat] > preview [eye] > post [check]', '+10 styles, ready to go [film]', 'Start *today* / cutboost.com/free [rocket]'], ask: (s, l, z, t) => `Make a video in the "${s}" style, ${l} look, ${z}:\n${t}`},
+};
+const $ = q => document.querySelector(q), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let lang = /^#en/.test(location.hash) || !(navigator.language || 'ar').startsWith('ar') && !/^#ar/.test(location.hash) ? 'en' : 'ar', size = '9:16', typed = '', on = !matchMedia('(prefers-reduced-motion: reduce)').matches, toastT;
+const cards = CB.order.map(id => ({id, S: CB.styles[id], look: Object.keys(CB.styles[id].looks)[0], film: null, seen: false, t: 0})), short = {'9:16': 384, '16:9': 540, '1:1': 440};
+const lines = () => [`${(typed || T[lang].line).trim()} [bulb]`, ...T[lang].demo], ask = c => T[lang].ask(c.S[lang], c.look, size, lines().join('\n'));
+const toast = m => { $('#toast').textContent = m; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 1500); };
+const copy = async s => { try { await navigator.clipboard.writeText(s); } catch { const a = el('textarea', {value: s}); document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast(T[lang].copied); };
+function film(c) {
+  if (c.film) c.film.free(); const [w, h] = CB.sizes[size], z = short[size] / Math.max(w, h) * 1.5; c.film = CB.film({style: c.id, look: c.look, scenes: CB.script(lines().join('\n')), W: Math.round(w * z / 2) * 2, H: Math.round(h * z / 2) * 2, fps: 30, blur: 1, loop: true});
+  c.cv.width = c.film.W; c.cv.height = c.film.H; c.t = Math.min(c.t, c.film.dur - .01); c.fresh = true;
+}
+const eye = new IntersectionObserver(es => es.forEach(e => { const c = cards.find(c => c.box === e.target); c.seen = e.isIntersecting; if (c.seen && !c.film) film(c); }), {rootMargin: '80px'});
+function build() {
+  const t = T[lang]; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = t.title; document.body.className = size === '16:9' ? 'wide' : '';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; }); $('#line').placeholder = t.ph; $('#line').setAttribute('aria-label', t.ph); $('#lang').textContent = t.other; $('#pause').textContent = on ? t.pause : t.play;
+  $('#steps').replaceChildren(...t.steps.map(s => el('li', {textContent: s}))); $('#heads').replaceChildren(...t.heads.map(s => el('th', {textContent: s})));
+  $('#sizes').replaceChildren(...Object.keys(short).map(z => { const b = el('button', {className: 'btn', textContent: z, onclick: () => { size = z; cards.forEach(c => { c.film?.free(); c.film = null; }); build(); }}); b.setAttribute('aria-pressed', z === size); return b; }));
+  eye.disconnect(); $('#styles').replaceChildren(...cards.map(c => {
+    const a = CB.about[c.id], ar = lang === 'ar'; c.cv = el('canvas'); c.cv.setAttribute('role', 'img'); c.cv.setAttribute('aria-label', c.S[lang]); c.box = el('div', {className: 'stage'}, c.cv); c.film?.free(); c.film = null; c.ask = el('div', {className: 'ask'}); c.ask.style.whiteSpace = 'pre-line'; c.ask.textContent = ask(c);
+    const looks = el('div', {className: 'looks'}, ...Object.entries(c.S.looks).map(([k, l]) => { const b = el('button', {className: 'btn', onclick: () => { c.look = k; film(c); c.ask.textContent = ask(c); [...looks.children].forEach(x => x.setAttribute('aria-pressed', x === b)); }}, el('span', {className: 'sw'}, ...Object.values(l.p).slice(0, 5).map(v => { const i = el('i'); i.style.background = v; return i; })), `${l[lang]}`); b.setAttribute('aria-pressed', k === c.look); return b; }));
+    const s = el('article', {className: 'style', id: c.id}, c.box, el('div', {}, el('h3', {}, c.S[lang], el('small', {textContent: `${c.S[ar ? 'en' : 'ar']} · ${c.id}`})), el('p', {textContent: (ar ? a.look : a.lookEn) + '.'}), el('dl', {}, el('dt', {textContent: t.best}), el('dd', {textContent: ar ? a.use : a.useEn}), el('dt', {textContent: t.tip}), el('dd', {textContent: ar ? a.tip : a.tipEn})), looks, c.ask, el('button', {className: 'btn go', textContent: t.copy, onclick: () => copy(ask(c))}))); eye.observe(c.box); return s;
+  }));
+  $('#scenes').replaceChildren(...CB.scenesAbout.map(([, ar, en, a, e, how, howEn]) => el('tr', {}, el('td', {textContent: lang === 'ar' ? ar : en}), el('td', {}, el('code', {textContent: lang === 'ar' ? a : e})), el('td', {}, el('p', {textContent: lang === 'ar' ? how : howEn})))));
+  $('#pics').replaceChildren(...Object.values(CB.icons).map(i => { const cv = el('canvas', {width: 96, height: 96}), c = cv.getContext('2d'), inks = {m: '#F2F2F0', a: '#C6FF3D', w: '#F2F2F0', k: '#15171D'}; c.scale(.96, .96); c.lineCap = c.lineJoin = 'round';
+    let under = ''; for (const p of CB.iconParts(i.id)) { CB.trace(c, p.pts, p.closed); if (p.role === 'l') { c.strokeStyle = under ? '#15171D' : '#F2F2F0'; c.lineWidth = 5; c.stroke(); } else { c.fillStyle = under = inks[p.role] || '#F2F2F0'; c.fill(); } }
+    const n = lang === 'ar' ? i.ar : i.id; return el('button', {onclick: () => copy(`[${n}]`)}, cv, n); }));
+}
+$('#line').oninput = e => { typed = e.target.value; clearTimeout(build.w); build.w = setTimeout(() => cards.forEach(c => { c.t = 0; c.ask.textContent = ask(c); if (c.seen) film(c); else { c.film?.free(); c.film = null; } }), 350); };
+$('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; build(); }; $('#pause').onclick = () => { on = !on; $('#pause').textContent = T[lang][on ? 'pause' : 'play']; };
+// only what is on screen moves, one card at a time, so an ordinary laptop keeps up
+let last = performance.now(), turn = 0;
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now; const live = cards.filter(c => c.seen && c.film); if (on) live.forEach(c => { c.t = (c.t + dt) % c.film.dur; });
+  const c = live.find(c => c.fresh) || (on && live[turn++ % live.length]); if (c) { try { c.film.draw(c.cv.getContext('2d'), !on && c.fresh ? Math.min(1.8, c.film.dur / 2) : c.t, 1); } catch (e) { console.error(c.id, e); } c.fresh = false; } requestAnimationFrame(tick);
+}
+CB.loadFonts([...new Set(CB.order.flatMap(id => CB.styles[id].fonts))]).then(() => { build(); requestAnimationFrame(tick); });
+</script>
+</body>
+</html>

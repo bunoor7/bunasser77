@@ -4,6 +4,7 @@ These folders are copied unchanged from their upstream repositories (snapshot of
 
 | Folders | Upstream | Commit | License |
 | --- | --- | --- | --- |
+| `cutboost-styles` (copied unchanged. NOT MIT and not open source: may be shared only unchanged, with its `LICENSE.md`; never edit files inside this folder) | https://github.com/cutboost/cutboost-styles (`skills/cutboost-styles`) | 9afe414 (1.0.0) | CutBoost licence (`cutboost-styles/LICENSE.md`); fonts OFL (`cutboost-styles/fonts/OFL.txt`) |
 | `ffmpeg-skill` (without `site`, `demos`, `docs/demos`, `evals`, `assets`, `tests`, `CHANGELOG.md`) | https://github.com/kajisho5/ffmpeg-skill | c36803d (3.2.3) | MIT (`ffmpeg-skill/LICENSE`) |
 | `watch` | https://github.com/bradautomates/claude-video | 03ceb42 | MIT, Copyright (c) 2026 Bradley Bonanno |
 | `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling`, `slideshow`, `figma`, `remotion-to-hyperframes` | https://github.com/heygen-com/hyperframes (`skills/`) | d006455 | Apache License 2.0 |

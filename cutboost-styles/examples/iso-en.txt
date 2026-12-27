@@ -1,0 +1,3 @@
+Your order is on the *way* [car]
+How it works: order [phone] > pack [box] > arrive [home]
+Try it *today* [store]

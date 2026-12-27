@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>render</title>
+<link rel="stylesheet" href="fonts.css">
+<script src="core.js"></script><script src="icons.js"></script><script src="film.js"></script>
+<script src="styles/1-line.js"></script><script src="styles/2-beat.js"></script><script src="styles/3-paper.js"></script><script src="styles/4-archive.js"></script><script src="styles/5-ink.js"></script><script src="styles/6-studio.js"></script><script src="styles/7-grid.js"></script><script src="styles/8-pixel.js"></script><script src="styles/9-iso.js"></script><script src="styles/10-zellige.js"></script>
+<script>
+// Frames go to the local renderer as raw pixels: lossless, and nothing is encoded twice.
+const films = new Map();
+window.open_ = async plan => {
+  const k = JSON.stringify(plan); if (films.has(k)) return films.get(k);
+  const S = CB.styles[plan.style]; await CB.loadFonts([...S.fonts, ...(plan.font ? [plan.font] : [])]); await CB.loadPictures(plan); const f = CB.film(plan); films.set(k, f); return f;
+};
+window.measure = async plan => { const f = await open_(plan); return {dur: f.dur, W: f.W, H: f.H, fps: f.fps, scenes: f.scenes.map(s => ({at: s.at, dur: s.dur})), cues: f.cues()}; };
+window.run = async job => {
+  const f = await open_(job.plan), cv = CB.canvas(f.W, f.H), c = cv.getContext('2d', {willReadFrequently: false});
+  for (const [n, place] of job.frames) {
+    f.draw(c, Math.min(n / f.fps, f.dur - 1e-4)); const d = c.getImageData(0, 0, f.W, f.H).data; let r;
+    // a computer short of memory can refuse one transfer and take it a moment later
+    for (let go = 0; ; go++) try { r = await fetch(job.sink + '?n=' + place, {method: 'POST', body: d}); break; } catch (e) { if (go === 5) throw Error('the frame could not be handed over, memory is probably full. Close other programs or add --workers 1'); await new Promise(k => setTimeout(k, 300 * 2 ** go)); }
+    if (!r.ok) throw Error('renderer stopped');
+  }
+  return true;
+};
+/** several moments on one sheet, to judge a film without watching it */
+window.sheet = async ({plans, times, at, cols, zoom, quality}) => {
+  const cells = []; for (const plan of plans) { const f = await open_(plan); for (const t of times || f.scenes.flatMap(s => (at || [.3, .62, .97]).map(k => s.at + s.dur * k))) cells.push([f, t < 1 && times ? t * f.dur : t]); }
+  const [f0] = cells[0], w = f0.W * zoom, h = f0.H * zoom, n = cols || Math.min(cells.length, 9), out = CB.canvas(n * (w + 6), Math.ceil(cells.length / n) * (h + 6)), x = out.getContext('2d'); x.fillStyle = '#777'; x.fillRect(0, 0, out.width, out.height); x.imageSmoothingQuality = 'high';
+  cells.forEach(([f, t], i) => { const cv = CB.canvas(f.W, f.H); f.draw(cv.getContext('2d'), Math.min(t, f.dur - .001), 1); x.drawImage(cv, i % n * (w + 6), Math.floor(i / n) * (h + 6), f.W * zoom, f.H * zoom); cv.width = 0; });
+  return out.toDataURL('image/jpeg', quality || .86);
+};
+window.ready = true;
+</script>
